@@ -11,7 +11,7 @@
     "prebuild": "node scripts/build-bible.mjs",
     "build:bible": "node scripts/build-bible.mjs --force",
     "test": "node --test \"tests/*.test.mjs\"",
-    "ingest:kjv": "node scripts/ingest-kjv.mjs"
+    "ingest:kjv": "node --env-file=.env.ingest scripts/ingest-kjv.mjs"
   },
   "dependencies": {
     "@capacitor/cli": "^8.5.2",

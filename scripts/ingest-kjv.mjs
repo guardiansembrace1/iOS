@@ -1,7 +1,9 @@
 /**
  * Loads the King James Version into the Ask feature's `protestant-kjv` pool.
  *
- *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run ingest:kjv
+ *   npm run ingest:kjv
+ *
+ * Reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from .env.ingest.
  *
  * Run by hand from a trusted machine; it never ships in the app. Needs the
  * migration applied and the `embed` function deployed, and Node 22.18 or later
