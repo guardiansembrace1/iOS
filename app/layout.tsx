@@ -2,9 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Playfair_Display, Inter } from "next/font/google";
-import { Book, Heart, Home, ShieldCheck, Sparkles, Users } from "lucide-react";
-import { hasRole } from "@/lib/roles";
-import { useProfile } from "@/lib/useProfile";
+import { Book, Heart, Home, ShieldCheck, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
 import "./globals.css";
 
@@ -13,7 +11,6 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { role, isVolunteer } = useProfile();
 
   const tabs = [
     { href: "/today", label: "Today", Icon: Home },
@@ -21,12 +18,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     { href: "/ask", label: "Ask", Icon: Sparkles },
     { href: "/mission", label: "Mission", Icon: ShieldCheck },
     { href: "/give", label: "Give", Icon: Heart },
-    ...(isVolunteer || hasRole(role, "admin")
-      ? [{ href: "/serve", label: "Serve", Icon: Users }]
-      : []),
-    ...(hasRole(role, "admin")
-      ? [{ href: "/manage", label: "Manage", Icon: ShieldCheck }]
-      : []),
   ];
 
   return (

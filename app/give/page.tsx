@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { ChevronRight, ExternalLink as ExternalIcon, Lock, Mail, ShieldCheck } from "lucide-react";
 import ExternalLink from "@/components/ExternalLink";
 import { LINKS } from "@/lib/external";
@@ -148,11 +147,7 @@ export default function GivePage() {
 
       {!loading && !userId && (
         <p className="text-xs text-[var(--color-ink-muted)] mb-4 leading-relaxed">
-          Zeffy emails your receipt.{" "}
-          <Link href="/sign-up" className="font-semibold text-[var(--color-gold-dark)] underline">
-            A free account
-          </Link>{" "}
-          adds notes, highlights and your saved place in the Bible.
+          Zeffy emails your receipt. You do not need an account to give.
         </p>
       )}
 

@@ -4,16 +4,18 @@ import { Search } from "lucide-react";
 import FormBanner from "@/components/auth/FormBanner";
 import PersonCard from "@/components/manage/PersonCard";
 import { listPeople, PEOPLE_PAGE_SIZE, setUserRole, type Person } from "@/lib/people";
-import type { AssignableRole } from "@/lib/roles";
+import { rolesGrantableBy, type AssignableRole, type Role } from "@/lib/roles";
 
 interface PeopleListProps {
   currentUserId: string;
-  canChangeRoles: boolean;
+  currentRole: Role;
+  /** Change it to load the list again. */
+  version: number;
 }
 
 const SEARCH_DELAY_MS = 300;
 
-export default function PeopleList({ currentUserId, canChangeRoles }: PeopleListProps) {
+export default function PeopleList({ currentUserId, currentRole, version }: PeopleListProps) {
   const [search, setSearch] = useState("");
   const [people, setPeople] = useState<Person[] | null>(null);
   const [error, setError] = useState("");
@@ -34,7 +36,7 @@ export default function PeopleList({ currentUserId, canChangeRoles }: PeopleList
       active = false;
       clearTimeout(timer);
     };
-  }, [search]);
+  }, [search, version]);
 
   async function changeRole(person: Person, role: AssignableRole) {
     setError("");
@@ -81,7 +83,10 @@ export default function PeopleList({ currentUserId, canChangeRoles }: PeopleList
               key={person.id}
               person={person}
               isYou={person.id === currentUserId}
-              canChangeRole={canChangeRoles}
+              // Your own role is fixed, so you cannot lock yourself out by mistake.
+              grantable={
+                person.id === currentUserId ? [] : rolesGrantableBy(currentRole, person.role)
+              }
               onChangeRole={(role) => changeRole(person, role)}
             />
           ))}

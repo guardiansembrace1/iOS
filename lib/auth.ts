@@ -1,8 +1,9 @@
+import { hasRole, type AssignableRole } from "./roles";
 import { supabase } from "./supabase";
 
 /**
  * Where Supabase sends people back to after they click a link in an email
- * (confirm your address, reset your password).
+ * (set or reset your password).
  *
  * Every URL this returns must also be listed under
  * Supabase dashboard -> Authentication -> URL Configuration -> Redirect URLs,
@@ -18,34 +19,25 @@ export function authRedirectUrl(path: string): string | undefined {
   return `${window.location.origin}${path}`;
 }
 
-export interface SignUpOptions {
-  fullName?: string;
-  acceptedTermsVersion?: string;
-}
+/**
+ * Signs in, for volunteers and admins only. An account without one of those
+ * roles is signed straight back out. Returns a message when it did not work.
+ */
+export async function signIn(email: string, password: string): Promise<string | null> {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return friendlyAuthError(error.message);
 
-export async function signUp(
-  email: string,
-  password: string,
-  options: SignUpOptions = {}
-) {
-  return supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: authRedirectUrl("/today"),
-      data: {
-        full_name: options.fullName ?? null,
-        accepted_terms_version: options.acceptedTermsVersion ?? null,
-        accepted_terms_at: options.acceptedTermsVersion
-          ? new Date().toISOString()
-          : null,
-      },
-    },
-  });
-}
+  const { data: access, error: accessError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", data.user.id)
+    .maybeSingle<{ role: AssignableRole }>();
+  if (!accessError && hasRole(access?.role ?? "user", "volunteer")) return null;
 
-export async function signIn(email: string, password: string) {
-  return supabase.auth.signInWithPassword({ email, password });
+  await signOut();
+  return accessError
+    ? "We could not check your access. Please try again."
+    : "Sign-in is only for volunteers. You can apply from the Mission tab.";
 }
 
 export async function signOut() {

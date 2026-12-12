@@ -11,7 +11,7 @@ interface AuthShellProps {
 }
 
 /**
- * Shared frame for every auth screen so sign-up, sign-in and the password
+ * Shared frame for every auth screen so sign-in and the password
  * reset flow stay visually identical. Keeps the gold shield, the Playfair
  * heading and the spacing in one place.
  */

@@ -1,5 +1,4 @@
-import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
+import { invokeFunction } from "./functions";
 
 /**
  * Client side of the Ask feature. The work happens in the `ask` Edge Function
@@ -40,33 +39,18 @@ export interface AskRequest {
 }
 
 /** Rejects with an Error whose message can be shown to the reader. */
-export async function askQuestion({
+export function askQuestion({
   question,
   passageRef,
   poolSlugs = DEFAULT_POOL_SLUGS,
 }: AskRequest): Promise<AskAnswer> {
-  const { data, error } = await supabase.functions.invoke<AskAnswer>("ask", {
-    body: { question, passage_ref: passageRef, pool_slugs: poolSlugs },
-    timeout: 120_000,
-  });
-  if (error) throw new Error(await friendlyAskError(error));
-  if (!data) throw new Error(UNAVAILABLE);
-  return data;
-}
-
-const UNAVAILABLE = "Ask is not available right now. Please try again shortly.";
-
-async function friendlyAskError(error: unknown): Promise<string> {
-  if (error instanceof FunctionsFetchError) {
-    return "Could not reach the server. Ask needs a connection, but you can keep reading without one.";
-  }
-  if (error instanceof FunctionsHttpError) {
-    // The function writes its error messages for the reader.
-    const response = error.context as Response;
-    const body = (await response.json().catch(() => null)) as {
-      error?: { message?: string };
-    } | null;
-    return body?.error?.message ?? UNAVAILABLE;
-  }
-  return UNAVAILABLE;
+  return invokeFunction<AskAnswer>(
+    "ask",
+    { question, passage_ref: passageRef, pool_slugs: poolSlugs },
+    {
+      offline:
+        "Could not reach the server. Ask needs a connection, but you can keep reading without one.",
+      unavailable: "Ask is not available right now. Please try again shortly.",
+    }
+  );
 }

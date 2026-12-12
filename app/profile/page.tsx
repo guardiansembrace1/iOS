@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  BookOpen,
+  Bookmark,
   ChevronRight,
   Heart,
   KeyRound,
@@ -12,18 +12,19 @@ import {
   Mail,
   Pencil,
   Scale,
+  ShieldCheck,
   Trash2,
   UserRound,
   Users,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { sendPasswordReset, friendlyAuthError } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/roles";
+import { hasRole, ROLE_LABELS } from "@/lib/roles";
 import { useProfile, initialsFor } from "@/lib/useProfile";
 import FormBanner from "@/components/auth/FormBanner";
 
 export default function ProfilePage() {
-  const { role, isVolunteer, userId, email, fullName, createdAt, loading } = useProfile();
+  const { role, userId, email, fullName, createdAt, loading } = useProfile();
   const router = useRouter();
 
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(
@@ -96,50 +97,40 @@ export default function ProfilePage() {
             <UserRound size={24} color="var(--color-gold)" />
           </div>
           <h1 className="mb-1.5 font-[family-name:var(--font-heading)] text-[27px] leading-tight text-[var(--color-ink)]">
-            Your account
+            Volunteers and staff
           </h1>
           <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            You are reading as a guest. An account is free, and it keeps your
-            place when you change phones.
+            Only volunteers and staff need to sign in. The Bible, reading plans,
+            saved verses and giving all work without an account.
           </p>
         </div>
 
         <ul className="mb-8 space-y-3">
-          <Benefit icon={BookOpen} title="Your notes and reading plan">
-            Saved to your account instead of this device.
+          <Benefit icon={Users} title="Already a volunteer?">
+            Sign in to see opportunities and sign up for shifts.
           </Benefit>
-          <Benefit icon={Heart} title="Your giving history">
-            Receipts and recurring gifts in one place.
+          <Benefit icon={Heart} title="Want to serve with us?">
+            Apply in a minute. We will send you a link if you are approved.
           </Benefit>
-          <Benefit icon={Users} title="Serve with us">
-            Apply to volunteer and sign up for shifts.
+          <Benefit icon={Bookmark} title="Just reading?">
+            Your verses, notes and plan are kept on this device.
           </Benefit>
         </ul>
 
         <div className="space-y-3">
           <Link
-            href="/sign-up"
+            href="/sign-in"
             className="block rounded-xl bg-[var(--color-gold)] p-3.5 text-center text-sm font-semibold text-white shadow-sm"
           >
-            Create an account
+            Volunteer sign-in
           </Link>
           <Link
-            href="/sign-in"
+            href="/volunteer-apply"
             className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-center text-sm font-semibold text-[var(--color-ink)]"
           >
-            Sign in
-          </Link>
-          <Link
-            href="/forgot-password"
-            className="block pt-1 text-center text-xs font-semibold text-[var(--color-gold)]"
-          >
-            Forgot your password?
+            Apply to volunteer
           </Link>
         </div>
-
-        <p className="mt-8 text-center text-xs text-[var(--color-ink-muted)]">
-          The Bible, our mission and giving all work without an account.
-        </p>
       </div>
     );
   }
@@ -167,11 +158,6 @@ export default function ProfilePage() {
             <span className="rounded-full bg-[var(--color-card-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)]">
               {ROLE_LABELS[role]}
             </span>
-            {isVolunteer && (
-              <span className="rounded-full bg-[var(--color-success-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-success)]">
-                Volunteer
-              </span>
-            )}
             {joined && (
               <span className="text-[11px] text-[var(--color-ink-muted)]">
                 Since {joined}
@@ -196,6 +182,22 @@ export default function ProfilePage() {
           subtitle="We email you a link"
           disabled={busy}
         />
+        {hasRole(role, "volunteer") && (
+          <Row
+            href="/serve"
+            icon={Users}
+            title="Serve"
+            subtitle="Opportunities and shift sign-up"
+          />
+        )}
+        {hasRole(role, "admin") && (
+          <Row
+            href="/manage"
+            icon={ShieldCheck}
+            title="Manage"
+            subtitle="Applications, volunteers and roles"
+          />
+        )}
       </Section>
 
       <Section label="Guardian's Embrace">
@@ -234,8 +236,7 @@ export default function ProfilePage() {
             Delete your account?
           </p>
           <p className="mb-4 text-xs leading-relaxed text-red-700">
-            This removes your notes, reading plan and volunteer application
-            permanently. Your giving records are kept, because the ministry has to
+            This removes your account, notes and volunteer sign-ups permanently. Your giving records are kept, because the ministry has to
             keep them for tax purposes. This cannot be undone.
           </p>
           <div className="flex gap-2">

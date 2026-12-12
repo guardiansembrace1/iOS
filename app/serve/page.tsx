@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { MapPin, CalendarDays } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import { supabase } from "@/lib/supabase";
 
 interface Opportunity {
@@ -54,12 +55,11 @@ export default function ServePage() {
 
   return (
     <div className="p-5 pb-10">
-      <h1 className="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-ink)] mb-1">
-        Serve
-      </h1>
-      <p className="text-sm text-[var(--color-ink-muted)] mb-5">
-        Open opportunities and shift sign-up
-      </p>
+      <PageHeader
+        title="Serve"
+        subtitle="Open opportunities and shift sign-up"
+        back={{ href: "/profile", label: "Profile" }}
+      />
 
       {loading ? (
         <div className="animate-pulse space-y-3">

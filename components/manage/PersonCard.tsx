@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import type { Person } from "@/lib/people";
-import { ASSIGNABLE_ROLES, ROLE_LABELS, type AssignableRole } from "@/lib/roles";
+import { ROLE_LABELS, type AssignableRole } from "@/lib/roles";
 
 interface PersonCardProps {
   person: Person;
   isYou: boolean;
-  canChangeRole: boolean;
+  /** Roles the viewer may give this person. Empty when they may not. */
+  grantable: AssignableRole[];
   onChangeRole: (role: AssignableRole) => Promise<void>;
 }
 
@@ -14,7 +15,7 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold-dark)]";
 
 /** One person. A new role is picked first and then confirmed, to prevent slips. */
-export default function PersonCard({ person, isYou, canChangeRole, onChangeRole }: PersonCardProps) {
+export default function PersonCard({ person, isYou, grantable, onChangeRole }: PersonCardProps) {
   const [picked, setPicked] = useState<AssignableRole | null>(null);
   const [saving, setSaving] = useState(false);
   const name = person.full_name || person.email || "Unnamed";
@@ -40,8 +41,7 @@ export default function PersonCard({ person, isYou, canChangeRole, onChangeRole 
           )}
         </div>
 
-        {/* Your own role is fixed here, so you cannot lock yourself out by mistake. */}
-        {canChangeRole && !isYou ? (
+        {grantable.length > 0 ? (
           <select
             value={picked ?? person.role}
             onChange={(e) => setPicked(e.target.value as AssignableRole)}
@@ -49,7 +49,7 @@ export default function PersonCard({ person, isYou, canChangeRole, onChangeRole 
             aria-label={`Role for ${name}`}
             className={`min-h-11 shrink-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm ${FOCUS_RING}`}
           >
-            {ASSIGNABLE_ROLES.map((role) => (
+            {grantable.map((role) => (
               <option key={role} value={role}>
                 {ROLE_LABELS[role]}
               </option>

@@ -7,7 +7,7 @@ import TextField from "@/components/auth/TextField";
 import FormBanner from "@/components/auth/FormBanner";
 import PasswordStrength from "@/components/auth/PasswordStrength";
 import { supabase } from "@/lib/supabase";
-import { updatePassword, friendlyAuthError } from "@/lib/auth";
+import { signOut, updatePassword, friendlyAuthError } from "@/lib/auth";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -61,18 +61,20 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     const { error } = await updatePassword(password);
-    setLoading(false);
-
     if (error) {
+      setLoading(false);
       setFormError(friendlyAuthError(error.message));
       return;
     }
+    // The link itself signed them in. Signing in again checks their role.
+    await signOut();
+    setLoading(false);
     setStage("done");
   }
 
   if (stage === "checking") {
     return (
-      <AuthShell title="One moment" subtitle="Checking your reset link…">
+      <AuthShell title="One moment" subtitle="Checking your link…">
         <div className="space-y-3">
           <div className="h-12 animate-pulse rounded-xl bg-[var(--color-card-muted)]" />
           <div className="h-12 animate-pulse rounded-xl bg-[var(--color-card-muted)]" />
@@ -85,7 +87,7 @@ export default function ResetPasswordPage() {
     return (
       <AuthShell
         title="That link has expired"
-        subtitle="Reset links last one hour and can only be used once. Request a fresh one and it will arrive in a moment."
+        subtitle="These links work once and for a short time. Request a new one below, or ask the team if you were invited as a volunteer."
       >
         <Link
           href="/forgot-password"
@@ -100,17 +102,16 @@ export default function ResetPasswordPage() {
   if (stage === "done") {
     return (
       <AuthShell
-        title="Password updated"
-        subtitle="You are signed in and ready to go."
+        title="Password saved"
+        subtitle="Sign in with your email and your new password."
       >
         <button
           onClick={() => {
-            router.push("/today");
-            router.refresh();
+            router.push("/sign-in");
           }}
           className="w-full rounded-xl bg-[var(--color-gold)] p-3.5 text-sm font-semibold text-white shadow-sm"
         >
-          Continue
+          Go to sign in
         </button>
       </AuthShell>
     );
@@ -118,8 +119,8 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthShell
-      title="Set a new password"
-      subtitle="Choose something you have not used on this account before."
+      title="Choose a password"
+      subtitle="You will use it to sign in to Guardian's Embrace."
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {formError && <FormBanner tone="error">{formError}</FormBanner>}
