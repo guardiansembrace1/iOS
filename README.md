@@ -26,7 +26,7 @@ Ask answers questions only from the text pools a reader has selected, and cites 
 
 | Part | Where |
 |---|---|
-| Ask page and the sheet in the Bible reader | `app/ask/`, `components/ask/`, `lib/ask.ts` |
+| Ask page | `app/ask/`, `components/ask/`, `lib/ask.ts` |
 | Edge Function | `supabase/functions/ask/` |
 | Embeddings for ingestion | `supabase/functions/embed/` (service role only) |
 | Tables and search | `supabase/migrations/` |
@@ -78,19 +78,24 @@ This covers refusals, the crisis path, rate limiting and the migration, which ru
 
 ## Roles
 
+Readers need no account. Only volunteers and staff sign in.
+
 | Role | Can do |
 |---|---|
-| User | Everything in the app that is open to a signed-in person. Everyone starts here. |
-| Admin | Also sees the Serve and Manage tabs, and the list of people |
-| Super admin | Also changes people's roles |
+| User | Has an account but may not sign in. New accounts start here, and so does a volunteer who is removed. |
+| Volunteer | Signs in and uses Serve |
+| Admin | Also uses Manage: reviews applications, and adds and removes volunteers |
+| Super admin | Also makes and removes admins and super admins |
 
-Each role includes the ones above it in the table. Roles live in `user_roles`, which only the database function `set_user_role` can change. Being an approved volunteer is separate: it is still `profiles.role`, and it opens the Serve tab.
+Each role includes the ones above it in the table. Serve and Manage are in the Account section of Profile. Roles live in `user_roles`, which only the database function `set_user_role` can change.
 
-The app only hides what a role cannot use, so every new admin feature also needs a database policy. Use `has_role('admin')`, as the comment in the roles migration shows.
+The app only hides what a role cannot use, so every new staff feature also needs a database policy. Use `has_role('volunteer')` or `has_role('admin')`, as the comment in the roles migration shows.
 
 ### The first super admin
 
-Run `supabase db push`, have the person sign up in the app, then run this once in the Supabase SQL editor:
+1. Run `supabase db push`.
+2. In the Supabase dashboard, open Authentication, Users and add the person with a password.
+3. Run this once in the SQL editor:
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -98,7 +103,33 @@ select id, 'super_admin' from auth.users where email = 'person@example.com'
 on conflict (user_id) do update set role = excluded.role;
 ```
 
-After that, use the Manage tab. Have at least two super admins, in case one loses access.
+After that, use Manage. Have at least two super admins, in case one loses access.
+
+## Volunteers
+
+Anyone can apply from the Mission page. The application is saved, emailed to the ministry and listed in Manage. When an admin approves it, or adds someone directly, that person gets a link to choose a password. If email is not set up, Manage shows the link so the admin can send it.
+
+```bash
+supabase functions deploy volunteer-apply volunteer-invite
+```
+
+Set these as Edge Function secrets:
+
+| Name | Notes |
+|---|---|
+| `VOLUNTEER_NOTIFY_EMAIL` | Who is told about new applications |
+| `RESEND_API_KEY` | From [Resend](https://resend.com), which sends the emails |
+| `EMAIL_FROM` | Such as `Guardian's Embrace <volunteers@example.org>`, on a domain verified in Resend |
+| `APP_URL` | Web address of the app, without a slash at the end. Invite links open `/reset-password` there. |
+
+In the Supabase dashboard, under Authentication:
+
+- Turn off "Allow new users to sign up". The app has no sign-up page, but this is what stops people creating accounts through the API.
+- Add `<APP_URL>/reset-password` to the allowed redirect URLs.
+
+## What stays on the device
+
+Saved verses, plan progress, text size and the last chapter read are kept in the browser storage of the app (`lib/device-store.ts`). So are a reader's chapter notes; a signed-in volunteer's notes are in their account. What is on the device does not move to another phone, and deleting the app deletes it.
 
 ## Learn More
 
