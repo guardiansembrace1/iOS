@@ -187,7 +187,11 @@ export default function ProfilePage() {
             href="/serve"
             icon={Users}
             title="Serve"
-            subtitle="Opportunities and shift sign-up"
+            subtitle={
+              hasRole(role, "admin")
+                ? "Post and join opportunities"
+                : "Find and join opportunities"
+            }
           />
         )}
         {hasRole(role, "admin") && (

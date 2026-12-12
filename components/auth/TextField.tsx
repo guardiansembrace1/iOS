@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 interface TextFieldProps {
   label: string;
-  type?: "text" | "email" | "password" | "tel";
+  type?: "text" | "email" | "password" | "tel" | "datetime-local";
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -13,7 +13,7 @@ interface TextFieldProps {
   hint?: string;
   required?: boolean;
   disabled?: boolean;
-  inputMode?: "text" | "email" | "tel";
+  inputMode?: "text" | "email" | "tel" | "numeric";
 }
 
 export default function TextField({
