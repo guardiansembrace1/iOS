@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Reset your password"
-      subtitle="Enter the email you signed up with and we will send you a link to set a new password."
+      subtitle="Enter the email of your volunteer account and we will send you a link to set a new password."
       backHref="/sign-in"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>

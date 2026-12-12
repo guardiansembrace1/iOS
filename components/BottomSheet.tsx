@@ -1,41 +1,28 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import AskPanel from "@/components/ask/AskPanel";
 
-interface AskSheetProps {
+interface BottomSheetProps {
   open: boolean;
-  /** The passage the question is about, or null for the whole Bible. */
-  passageRef: string | null;
-  onClearPassage: () => void;
+  title: string;
   onClose: () => void;
-  onOpenReference: (ref: string) => void;
+  children: ReactNode;
 }
 
 /**
- * Bottom sheet for asking a question. It stays mounted while closed, so the
- * answer is still there after following one of its references.
+ * A sheet over the bottom of the screen. Its content stays mounted while it is
+ * closed, so nothing typed or loaded there is lost.
  *
  * A modal <dialog> supplies the focus trap, Escape to close, and returning
  * focus to whatever opened it.
  */
-export default function AskSheet({
-  open,
-  passageRef,
-  onClearPassage,
-  onClose,
-  onOpenReference,
-}: AskSheetProps) {
+export default function BottomSheet({ open, title, onClose, children }: BottomSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (open && !element.open) {
-      element.showModal();
-      input.current?.focus();
-    }
+    if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
   }, [open]);
 
@@ -47,14 +34,12 @@ export default function AskSheet({
         // Only the backdrop is the dialog itself; the content covers the rest.
         if (e.target === e.currentTarget) onClose();
       }}
-      aria-labelledby="ask-title"
+      aria-label={title}
       className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[var(--color-bg)] text-[var(--color-ink)] shadow-2xl backdrop:bg-black/40"
     >
       <div className="safe-bottom">
-        <div className="sticky top-0 flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg)] py-2 pl-5 pr-2">
-          <h2 id="ask-title" className="font-[family-name:var(--font-heading)] text-lg">
-            Ask
-          </h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg)] py-2 pl-5 pr-2">
+          <h2 className="font-[family-name:var(--font-heading)] text-lg">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -64,15 +49,7 @@ export default function AskSheet({
             <X size={20} color="var(--color-ink-muted)" />
           </button>
         </div>
-
-        <div className="p-5">
-          <AskPanel
-            inputRef={input}
-            passageRef={passageRef}
-            onClearPassage={onClearPassage}
-            onOpenReference={onOpenReference}
-          />
-        </div>
+        <div className="p-5">{children}</div>
       </div>
     </dialog>
   );

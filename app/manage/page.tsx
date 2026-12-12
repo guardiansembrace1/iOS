@@ -1,11 +1,18 @@
 "use client";
+import { useState } from "react";
+import AddVolunteer from "@/components/manage/AddVolunteer";
 import PeopleList from "@/components/manage/PeopleList";
+import VolunteerRequests from "@/components/manage/VolunteerRequests";
+import PageHeader from "@/components/PageHeader";
 import { hasRole } from "@/lib/roles";
 import { useProfile } from "@/lib/useProfile";
 
 /** Hiding this page is a courtesy. The database refuses anyone who is not an admin. */
 export default function ManagePage() {
   const { role, userId, loading } = useProfile();
+  // Bumped when someone becomes a volunteer, to load the people list again.
+  const [peopleVersion, setPeopleVersion] = useState(0);
+  const refreshPeople = () => setPeopleVersion((version) => version + 1);
 
   if (loading) {
     return (
@@ -24,18 +31,35 @@ export default function ManagePage() {
     );
   }
 
-  const canChangeRoles = hasRole(role, "super_admin");
   return (
     <div className="p-5 pb-10">
-      <h1 className="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-ink)]">
-        Manage people
-      </h1>
-      <p className="mb-5 mt-1 text-sm text-[var(--color-ink-muted)]">
-        {canChangeRoles
-          ? "Choose what each person can do."
-          : "Only a super admin can change roles."}
-      </p>
-      <PeopleList currentUserId={userId} canChangeRoles={canChangeRoles} />
+      <PageHeader title="Manage" back={{ href: "/profile", label: "Profile" }} />
+
+      <Section title="Volunteer applications">
+        <VolunteerRequests onApproved={refreshPeople} />
+      </Section>
+      <Section title="Add a volunteer">
+        <AddVolunteer onAdded={refreshPeople} />
+      </Section>
+      <Section title="People">
+        <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
+          {hasRole(role, "super_admin")
+            ? "Users cannot sign in. Volunteers and admins can."
+            : "You can add and remove volunteers. A super admin chooses the admins."}
+        </p>
+        <PeopleList currentUserId={userId} currentRole={role} version={peopleVersion} />
+      </Section>
     </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }

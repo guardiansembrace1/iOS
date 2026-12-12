@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AuthShell from "@/components/auth/AuthShell";
 import TextField from "@/components/auth/TextField";
 import FormBanner from "@/components/auth/FormBanner";
-import { signIn, friendlyAuthError } from "@/lib/auth";
+import { signIn } from "@/lib/auth";
 
 interface FieldErrors {
   email?: string;
@@ -37,35 +37,38 @@ export default function SignInPage() {
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
-    const { error } = await signIn(email.trim(), password);
+    const problem = await signIn(email.trim(), password);
     setLoading(false);
 
-    if (error) {
-      setFormError(friendlyAuthError(error.message));
+    if (problem) {
+      setFormError(problem);
       return;
     }
 
-    router.push("/today");
+    router.push("/profile");
     router.refresh();
   }
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to pick up your reading plan, notes and giving history."
+      title="Volunteer sign-in"
+      subtitle="For volunteers and staff. Everything else in the app works without signing in."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">
-            No account yet?{" "}
-            <Link href="/sign-up" className="font-semibold text-[var(--color-gold)]">
-              Create one
+            Want to volunteer?{" "}
+            <Link
+              href="/volunteer-apply"
+              className="font-semibold text-[var(--color-gold-dark)]"
+            >
+              Apply here
             </Link>
           </p>
           <Link
             href="/today"
             className="block text-center text-sm font-medium text-[var(--color-ink-muted)] underline"
           >
-            Continue without an account
+            Back to the app
           </Link>
         </div>
       }
