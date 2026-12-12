@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Type, WifiOff, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Type, WifiOff, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import AskSheet from "@/components/ask/AskSheet";
 import BookPicker from "@/components/bible/BookPicker";
 import {
   BOOKS,
   TOTAL_CHAPTERS,
   getBook,
   loadChapter,
+  parseReference,
   referenceFor,
   stepChapter,
   verseText,
@@ -58,6 +60,12 @@ export default function BiblePage() {
   const verses = result?.place === place ? result.verses : undefined;
   const error = result?.place === place ? result.error : undefined;
   const notes = userId && notesFor?.place === place ? notesFor.notes : [];
+
+  const [askOpen, setAskOpen] = useState(false);
+  const [askPassage, setAskPassage] = useState<string | null>(null);
+
+  // Verses to bring into view and mark, after following a reference.
+  const [target, setTarget] = useState<{ place: string; start: number; end: number } | null>(null);
 
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -123,6 +131,14 @@ export default function BiblePage() {
     };
   }, [book, chapter, place]);
 
+  // Runs once the target chapter's text is on the page.
+  useEffect(() => {
+    if (!verses || target?.place !== place) return;
+    const verse = document.getElementById(`verse-${target.start}`);
+    verse?.scrollIntoView({ block: "center" });
+    verse?.focus({ preventScroll: true });
+  }, [verses, target, place]);
+
   // Bumped after saving a note, to pull the chapter's notes again.
   const [notesVersion, setNotesVersion] = useState(0);
 
@@ -145,11 +161,31 @@ export default function BiblePage() {
     };
   }, [userId, book, chapter, place, notesVersion]);
 
+  function openChapter(nextBook: Book, nextChapter: number) {
+    setBook(nextBook);
+    setChapter(nextChapter);
+    setTarget(null);
+  }
+
   function go(direction: 1 | -1) {
     const next = stepChapter(book, chapter, direction);
-    if (!next) return;
-    setBook(next.book);
-    setChapter(next.chapter);
+    if (next) openChapter(next.book, next.chapter);
+  }
+
+  function openAsk(passage: string) {
+    setAskPassage(passage);
+    setAskOpen(true);
+  }
+
+  function openReference(ref: string) {
+    const found = parseReference(ref);
+    if (!found) return;
+    openChapter(found.book, found.chapter);
+    if (found.verses) {
+      setTarget({ place: `${found.book.slug}:${found.chapter}`, ...found.verses });
+    }
+    setActiveVerse(null);
+    setAskOpen(false);
   }
 
   function cycleSize() {
@@ -190,13 +226,20 @@ export default function BiblePage() {
           current={book}
           currentChapter={chapter}
           onSelect={(b, c) => {
-            setBook(b);
-            setChapter(c);
+            openChapter(b, c);
             setPickerOpen(false);
           }}
           onClose={() => setPickerOpen(false)}
         />
       )}
+
+      <AskSheet
+        open={askOpen}
+        passageRef={askPassage}
+        onClearPassage={() => setAskPassage(null)}
+        onClose={() => setAskOpen(false)}
+        onOpenReference={openReference}
+      />
 
       <div ref={scroller} className="h-full overflow-y-auto">
         <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-3">
@@ -208,6 +251,12 @@ export default function BiblePage() {
             <ChevronRight size={16} color="var(--color-gold)" />
           </button>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => openAsk(referenceFor(book, chapter))}
+              className="-my-2 flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--color-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold-dark)]"
+            >
+              <Sparkles size={15} aria-hidden /> Ask
+            </button>
             <span className="rounded-full bg-[var(--color-card-muted)] px-2.5 py-1 text-xs font-medium">
               KJV
             </span>
@@ -241,12 +290,17 @@ export default function BiblePage() {
               {verses.map((verse) => {
                 const ref = referenceFor(book, chapter, verse.number);
                 const hasNote = notedVerses.has(ref);
+                const isTarget =
+                  target?.place === place &&
+                  verse.number >= target.start &&
+                  verse.number <= target.end;
                 return (
                   <span key={verse.number}>
                     {verse.paragraph && verse.number !== 1 && (
                       <span className="block h-4" aria-hidden />
                     )}
                     <span
+                      id={`verse-${verse.number}`}
                       role="button"
                       tabIndex={0}
                       onClick={() => userId && setActiveVerse(verse)}
@@ -257,7 +311,11 @@ export default function BiblePage() {
                         }
                       }}
                       className={`${userId ? "cursor-pointer" : ""} ${
-                        hasNote ? "rounded bg-[var(--color-card-muted)] px-0.5" : ""
+                        isTarget
+                          ? "rounded bg-[var(--color-gold)]/20"
+                          : hasNote
+                            ? "rounded bg-[var(--color-card-muted)] px-0.5"
+                            : ""
                       }`}
                     >
                       <sup className="font-sans text-xs font-semibold text-[var(--color-gold)]">
@@ -376,6 +434,12 @@ export default function BiblePage() {
             className="w-full rounded-xl bg-[var(--color-gold)] p-3 text-sm font-semibold text-white disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save note"}
+          </button>
+          <button
+            onClick={() => openAsk(referenceFor(book, chapter, activeVerse.number))}
+            className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-[var(--color-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold-dark)]"
+          >
+            <Sparkles size={15} aria-hidden /> Ask about this verse
           </button>
         </div>
       )}
