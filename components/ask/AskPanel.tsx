@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent, type Ref } from "react";
+import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import FormBanner from "@/components/auth/FormBanner";
 import AskAnswerCard from "@/components/ask/AskAnswerCard";
@@ -13,7 +13,6 @@ interface AskPanelProps {
   onOpenReference: (ref: string) => void;
   /** Questions to offer as a starting point. */
   suggestions?: string[];
-  inputRef?: Ref<HTMLTextAreaElement>;
 }
 
 const FOCUS_RING =
@@ -25,7 +24,6 @@ export default function AskPanel({
   onClearPassage,
   onOpenReference,
   suggestions = [],
-  inputRef,
 }: AskPanelProps) {
   const [question, setQuestion] = useState("");
   const { state, ask } = useAsk();
@@ -62,7 +60,6 @@ export default function AskPanel({
         )}
         {/* 16px text: anything smaller makes iOS zoom in on focus. */}
         <textarea
-          ref={inputRef}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={MAX_QUESTION_LENGTH}
