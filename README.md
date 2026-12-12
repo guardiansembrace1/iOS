@@ -1,153 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Guardian's Embrace app
 
-## Getting Started
+A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Readers don't need an account. Only volunteers and staff sign in.
 
-First, run the development server:
+It's a website built with Next.js, wrapped as an iPhone app with Capacitor. Accounts and shared data live in Supabase.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Running it on your computer
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node 22.18 or newer.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install the packages:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Ask (AI Bible questions)
+2. Make a file called `.env.local` in the project folder. Ask a teammate for the values, or copy them from the Supabase dashboard.
 
-Ask answers questions only from the text pools a reader has selected, and cites the passages it used. If the pools do not answer the question, it says so. There is one pool so far, the King James Version.
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   ```
 
-| Part | Where |
+3. Start it, then open http://localhost:3000.
+
+   ```bash
+   npm run dev
+   ```
+
+Other commands you'll use:
+
+| Command | What it does |
 |---|---|
-| Ask page | `app/ask/`, `components/ask/`, `lib/ask.ts` |
-| Edge Function | `supabase/functions/ask/` |
-| Embeddings for ingestion | `supabase/functions/embed/` (service role only) |
-| Tables and search | `supabase/migrations/` |
-| Loading the KJV | `scripts/ingest-kjv.mjs`, `scripts/ingest/` |
+| `npm test` | Runs the tests. They use a small built-in database, so they never touch the real one. |
+| `npm run lint` | Checks the code for common mistakes |
+| `npm run build` | Builds the finished app into the `out` folder |
 
-Inside `ask`, `domain/` holds the rules, `application/` the use case and the ports it needs, `infrastructure/` the Supabase and Claude adapters, and `http/` the request handling. `index.ts` connects them. Dependencies point inwards: `domain/` and `application/` import nothing from the other two.
+## What's in the app
 
-### Settings
+| Screen | What it's for |
+|---|---|
+| Today | A verse, the saved verses, and today's reading from your plan |
+| Bible | The whole KJV. It works with no internet. Tap a verse to save it, share it or write a note. |
+| Ask | AI answers to Bible questions. Not switched on yet, so it says "Coming soon". |
+| Mission | About the ministry, and the form to apply as a volunteer |
+| Give | Links to the donation page, which opens outside the app |
+| Profile | Sign-in and account settings. Volunteers find Serve here, and admins also find Manage. |
 
-| Name | Where it goes | Notes |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` | Already used by the app. Safe to ship. |
-| `NEXT_PUBLIC_ASK_ENABLED` | `.env.local` | Set to `true` once the function is deployed and works. Until then Ask shows "Coming soon" and sends nothing. |
-| `ANTHROPIC_API_KEY` | Supabase Edge Function secret | Never put it in `.env.local` or any `NEXT_PUBLIC_` name. |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `.env.ingest`, on the machine that runs ingestion | Full database access. Git ignores the file. Supabase gives its functions these values itself. |
+The Listen button in the Bible is only a placeholder for now. The part that reads aloud is already written, in `components/ListenButton.tsx`, but isn't connected.
 
-### Setting it up
+## Where things are in the code
 
-```bash
-supabase link --project-ref <project-ref>
-supabase db push                      # tables, search, rate limits
-supabase functions deploy ask embed
-```
+| Folder | What's inside |
+|---|---|
+| `app/` | The screens, one folder each |
+| `components/` | The pieces the screens are made of, grouped by feature |
+| `lib/` | Everything that isn't visual: loading data, signing in, saving things on the phone |
+| `supabase/migrations/` | Database changes, in the order they must run |
+| `supabase/functions/` | Code that runs on Supabase's servers, such as sending emails |
+| `scripts/` | Prepares the Bible text |
+| `tests/` | The tests |
+| `ios/` | The Xcode project |
 
-Add `ANTHROPIC_API_KEY` in the Supabase dashboard under Edge Functions, Secrets. Then load the KJV, which needs Node 22.18 or later:
+When you add something, keep the same split. Screens and components show things, and anything that talks to Supabase goes in `lib/`.
 
-```bash
-npm run build:bible
-npm run ingest:kjv                    # reads .env.ingest
-```
-
-Ingestion is safe to repeat. It skips passages that have not changed, and the pool stays hidden until the first full run finishes.
-
-### Adding a pool
-
-Write an ingestion script like `scripts/ingest-kjv.mjs` with its own chunking, and reuse `scripts/ingest/ask-store.mjs`. Give every chunk a `metadata.chapter_ref` (such as `John 3`) if the text has chapters. The schema and the function need no changes. Only add texts that are in the public domain or that the ministry has written permission to use.
-
-### Limits
-
-Questions are limited to 500 characters, 30 an hour for a signed-in user and 60 an hour for each IP address when signed out. IP addresses are stored only as keyed hashes, and the database does not store questions. Set a monthly spend limit in the Claude Console as well.
-
-### Tests
-
-```bash
-npm test
-```
-
-This covers refusals, the crisis path, rate limiting and the migration, which runs on an in-process Postgres. It needs Node 22.18 or later.
-
-## Roles
-
-Readers need no account. Only volunteers and staff sign in.
+## Who can do what
 
 | Role | Can do |
 |---|---|
-| User | Has an account but may not sign in. New accounts start here, and so does a volunteer who is removed. |
-| Volunteer | Signs in and takes opportunities in Serve |
-| Admin | Also posts opportunities in Serve and sees who signed up. Uses Manage to review applications, and to add and remove volunteers. |
-| Super admin | Also makes and removes admins and super admins |
+| User | Has an account but can't sign in. This is also what a volunteer becomes when they're removed. |
+| Volunteer | Signs in, and takes or cancels opportunities in Serve |
+| Admin | All of that, plus posting opportunities, approving applications, and adding or removing volunteers |
+| Super admin | All of that, plus choosing who is an admin |
 
-Each role includes the ones above it in the table. Serve and Manage are in the Account section of Profile. Roles live in `user_roles`, which only the database function `set_user_role` can change.
+The app hides what you can't use, but hiding isn't security. The real checks are in the database. If you add a new staff feature, add a database policy for it too, using `has_role('volunteer')` or `has_role('admin')`. There's an example in the comments of the roles migration.
 
-The app only hides what a role cannot use, so every new staff feature also needs a database policy. Use `has_role('volunteer')` or `has_role('admin')`, as the comment in the roles migration shows.
+### How someone becomes a volunteer
 
-### The first super admin
-
-1. Run `supabase db push`.
-2. In the Supabase dashboard, open Authentication, Users and add the person with a password.
-3. Run this once in the SQL editor:
-
-```sql
-insert into public.user_roles (user_id, role)
-select id, 'super_admin' from auth.users where email = 'person@example.com'
-on conflict (user_id) do update set role = excluded.role;
-```
-
-After that, use Manage. Have at least two super admins, in case one loses access.
-
-## Volunteers
-
-Anyone can apply from the Mission page. The application is saved, emailed to the ministry and listed in Manage. When an admin approves it, or adds someone directly, that person gets a link to choose a password. If email is not set up, Manage shows the link so the admin can send it.
-
-```bash
-supabase functions deploy volunteer-apply volunteer-invite
-```
-
-Set these as Edge Function secrets:
-
-| Name | Notes |
-|---|---|
-| `VOLUNTEER_NOTIFY_EMAIL` | Who is told about new applications |
-| `RESEND_API_KEY` | From [Resend](https://resend.com), which sends the emails |
-| `EMAIL_FROM` | Such as `Guardian's Embrace <volunteers@example.org>`, on a domain verified in Resend |
-| `APP_URL` | Web address of the app, without a slash at the end. Invite links open `/reset-password` there. |
-
-In the Supabase dashboard, under Authentication:
-
-- Turn off "Allow new users to sign up". The app has no sign-up page, but this is what stops people creating accounts through the API.
-- Add `<APP_URL>/reset-password` to the allowed redirect URLs.
+1. They fill in the form on the Mission screen.
+2. The application is saved and shows up in Manage. It's also emailed to the ministry, if email is set up.
+3. An admin approves it. An admin can also add someone who never applied.
+4. The person gets a link to choose a password. If email isn't set up, Manage shows the link so the admin can send it.
 
 ### Opportunities
 
-Admins post in Serve, under Profile, where they can also edit and delete. Volunteers see what is coming up, sign up and can cancel. "People needed" limits the places, and the database stops anyone taking more than that. An opportunity leaves the list a day after it ends.
+Admins post them in Serve, and volunteers sign up there. If you fill in "People needed", sign-up closes once that many have joined. An opportunity disappears from the list a day after it ends.
 
-The opportunities migration replaces every older policy on `volunteer_opportunities` and `shift_signups`.
+## Setting up Supabase
 
-## What stays on the device
+You only do this once per project. You need the [Supabase CLI](https://supabase.com/docs/guides/cli).
 
-Saved verses, plan progress, text size and the last chapter read are kept in the browser storage of the app (`lib/device-store.ts`). So are a reader's chapter notes; a signed-in volunteer's notes are in their account. What is on the device does not move to another phone, and deleting the app deletes it.
+1. Update the database and upload the volunteer functions:
 
-## Learn More
+   ```bash
+   supabase link --project-ref <project-ref>
+   supabase db push
+   supabase functions deploy volunteer-apply volunteer-invite
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+   If you paste the migrations into the SQL editor instead, run them one at a time, in order. Then run `supabase migration repair --status applied <number>` for each one, where the number is the start of the file name. Otherwise `db push` will try to run them again later.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Make the first super admin. Add the person with a password under Authentication, Users. Then run this in the SQL editor with their email:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```sql
+   insert into public.user_roles (user_id, role)
+   select id, 'super_admin' from auth.users where email = 'person@example.com'
+   on conflict (user_id) do update set role = excluded.role;
+   ```
 
-## Deploy on Vercel
+   After that, use Manage. It's worth having two super admins, in case one loses access.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Under Authentication, turn off "Allow new users to sign up". The app has no sign-up page, but this is what really stops strangers making accounts.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Add the secrets below under Edge Functions, Secrets. Also add `<APP_URL>/reset-password` to the allowed redirect URLs.
+
+| Secret | What it is |
+|---|---|
+| `APP_URL` | The web address of the app, with no slash at the end. Invite links open there. |
+| `VOLUNTEER_NOTIFY_EMAIL` | Who gets an email when someone applies |
+| `RESEND_API_KEY` | The key from [Resend](https://resend.com), which sends our emails |
+| `EMAIL_FROM` | The sender, such as `Guardian's Embrace <volunteers@example.org>`. The domain has to be verified in Resend. |
+
+A few things were made by hand in the Supabase dashboard and aren't in this repo: the `profiles` and `notes` tables, and the `delete_own_account` function behind "Delete my account". A brand-new Supabase project needs those too.
+
+Ask has its own setup. See [docs/ask.md](docs/ask.md).
+
+## Building the iPhone app
+
+This part needs a Mac with Xcode, and an Apple Developer account to put it on the App Store. Copy `.env.local` to the Mac first, because it isn't in GitHub.
+
+```bash
+npm install
+npm run build
+npx cap sync ios
+npx cap open ios
+```
+
+Then press Run in Xcode. Do the build and sync again after every code change, or the phone will keep showing the old version.
+
+## Good to know
+
+- **Saved verses and plans stay on the phone.** So do notes, unless you're signed in. They don't move to a new phone, and deleting the app deletes them.
+- **Never commit secrets.** The two values in `.env.local` are safe to ship in the app. Every other key belongs in Supabase, and nothing secret should have a name starting with `NEXT_PUBLIC_`, because those end up inside the app.
+- **Only add Bible texts we're allowed to use.** The KJV is fine. NIV, ESV and most modern ones need written permission.
+- **This is Next.js 16,** which changed a lot from older versions. Check the docs in `node_modules/next/dist/docs/` before using something you remember from before.
+
+## When something isn't working
+
+| What you see | What's usually wrong |
+|---|---|
+| "relation ... does not exist" | A migration hasn't been run. Run the missing ones in order. |
+| "Sign-in is only for volunteers" | The account has no role yet. Add the person in Manage, or follow step 2 above for the first super admin. |
+| Serve shows an error | The opportunities migration hasn't been run |
+| An application or invite won't send | The two volunteer functions haven't been deployed |
+| No emails arrive | One of the email secrets is missing, or the domain isn't verified in Resend |
+| The iPhone app shows old screens | Run `npm run build` and `npx cap sync ios` again |
