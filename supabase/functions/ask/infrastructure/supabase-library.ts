@@ -2,8 +2,14 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.116.0";
 import type { PassageLibrary } from "../application/ports.ts";
 import type { Passage, Pool } from "../domain/types.ts";
 
-const MATCH_COUNT = 12;
-const MIN_SIMILARITY = 0.8;
+// Well-known passages often rank outside the first ten (the Ten Commandments
+// come 11th for "What are the ten commandments?"), so take a generous number.
+const MATCH_COUNT = 24;
+// gte-small scores everything high. Measured on the whole KJV: Bible and
+// personal questions score 0.79 to 0.89 and off-topic ones 0.73 to 0.85. The
+// ranges overlap, so this stops only the clearly unrelated and the model, told
+// to answer from the passages alone, stops the rest.
+const MIN_SIMILARITY = 0.78;
 // Three of the longest chapters: Psalm 119 is 44 passages.
 const MAX_CHAPTER_PASSAGES = 150;
 
