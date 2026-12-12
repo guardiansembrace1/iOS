@@ -104,6 +104,29 @@ export function referenceFor(book: Book, chapter: number, verse?: number): strin
   return verse ? `${name} ${chapter}:${verse}` : `${name} ${chapter}`;
 }
 
+export interface PassageLocation {
+  book: Book;
+  chapter: number;
+  /** First and last verse. Both absent when the reference is a whole chapter. */
+  verses?: { start: number; end: number };
+}
+
+const REFERENCE = /^(.+) (\d+)(?::(\d+)(?:-(\d+))?)?$/;
+
+/** The reverse of referenceFor. Also reads verse ranges, such as "John 3:16-19". */
+export function parseReference(ref: string): PassageLocation | null {
+  const match = REFERENCE.exec(ref);
+  if (!match) return null;
+  const [, name, chapterText, start, end] = match;
+
+  const chapter = Number(chapterText);
+  const book = BOOKS.find((b) => referenceFor(b, chapter) === `${name} ${chapter}`);
+  if (!book || chapter < 1 || chapter > book.chapters) return null;
+
+  if (!start) return { book, chapter };
+  return { book, chapter, verses: { start: Number(start), end: Number(end ?? start) } };
+}
+
 /** Previous/next chapter, rolling over book boundaries. */
 export function stepChapter(
   book: Book,

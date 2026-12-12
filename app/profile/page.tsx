@@ -18,11 +18,12 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { sendPasswordReset, friendlyAuthError } from "@/lib/auth";
-import { useProfile, initialsFor, ROLE_LABELS } from "@/lib/useProfile";
+import { ROLE_LABELS } from "@/lib/roles";
+import { useProfile, initialsFor } from "@/lib/useProfile";
 import FormBanner from "@/components/auth/FormBanner";
 
 export default function ProfilePage() {
-  const { role, userId, email, fullName, createdAt, loading } = useProfile();
+  const { role, isVolunteer, userId, email, fullName, createdAt, loading } = useProfile();
   const router = useRouter();
 
   const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(
@@ -166,6 +167,11 @@ export default function ProfilePage() {
             <span className="rounded-full bg-[var(--color-card-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)]">
               {ROLE_LABELS[role]}
             </span>
+            {isVolunteer && (
+              <span className="rounded-full bg-[var(--color-success-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-success)]">
+                Volunteer
+              </span>
+            )}
             {joined && (
               <span className="text-[11px] text-[var(--color-ink-muted)]">
                 Since {joined}

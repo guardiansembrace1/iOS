@@ -1,19 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import type { AssignableRole, Role } from "./roles";
 import { supabase } from "./supabase";
 
-export type Role = "anonymous" | "member" | "volunteer" | "staff" | "admin";
-
-export const ROLE_LABELS: Record<Role, string> = {
-  anonymous: "Guest",
-  member: "Member",
-  volunteer: "Volunteer",
-  staff: "Staff",
-  admin: "Admin",
-};
+/** Values of profiles.role that mean someone is approved to serve. */
+const VOLUNTEER_STATUSES = ["volunteer", "staff", "admin"];
 
 export function useProfile() {
-  const [role, setRole] = useState<Role>("anonymous");
+  const [role, setRole] = useState<Role>("guest");
+  const [isVolunteer, setIsVolunteer] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [fullName, setFullName] = useState<string | null>(null);
@@ -33,7 +28,8 @@ export function useProfile() {
       setEmail(null);
       setFullName(null);
       setCreatedAt(null);
-      setRole("anonymous");
+      setRole("guest");
+      setIsVolunteer(false);
       setLoading(false);
       return;
     }
@@ -46,19 +42,24 @@ export function useProfile() {
 
     // select("*") rather than naming columns: the profiles table may not have
     // a full_name column yet, and naming a missing column fails the whole
-    // query — which would quietly downgrade staff and admins to "member".
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", data.user.id)
-      .single();
+    // query — which would quietly take the Serve tab away from volunteers.
+    const [{ data: profile }, { data: access }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", data.user.id).single(),
+      supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle<{ role: AssignableRole }>(),
+    ]);
 
-    setRole((profile?.role as Role) ?? "member");
+    // No row, or a failed read, means the least access.
+    setRole(access?.role ?? "user");
+    setIsVolunteer(VOLUNTEER_STATUSES.includes(profile?.role as string));
     if (profile?.full_name) setFullName(profile.full_name as string);
     setLoading(false);
   }
 
-  return { role, userId, email, fullName, createdAt, loading, reload: load };
+  return { role, isVolunteer, userId, email, fullName, createdAt, loading, reload: load };
 }
 
 /** Initials for the avatar: from the name if there is one, otherwise the email. */

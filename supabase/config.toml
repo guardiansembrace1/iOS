@@ -1,0 +1,11 @@
+project_id = "guardians-embrace"
+
+# Both functions check callers themselves, so the platform's JWT check is off.
+# It would also reject projects that use the newer sb_publishable_ / sb_secret_
+# API keys, which are not JWTs.
+
+[functions.ask]
+verify_jwt = false # public: signed-out readers may ask, limited by IP
+
+[functions.embed]
+verify_jwt = false # requires the service-role key, checked in the function
