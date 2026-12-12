@@ -83,8 +83,8 @@ Readers need no account. Only volunteers and staff sign in.
 | Role | Can do |
 |---|---|
 | User | Has an account but may not sign in. New accounts start here, and so does a volunteer who is removed. |
-| Volunteer | Signs in and uses Serve |
-| Admin | Also uses Manage: reviews applications, and adds and removes volunteers |
+| Volunteer | Signs in and takes opportunities in Serve |
+| Admin | Also posts opportunities in Serve and sees who signed up. Uses Manage to review applications, and to add and remove volunteers. |
 | Super admin | Also makes and removes admins and super admins |
 
 Each role includes the ones above it in the table. Serve and Manage are in the Account section of Profile. Roles live in `user_roles`, which only the database function `set_user_role` can change.
@@ -126,6 +126,12 @@ In the Supabase dashboard, under Authentication:
 
 - Turn off "Allow new users to sign up". The app has no sign-up page, but this is what stops people creating accounts through the API.
 - Add `<APP_URL>/reset-password` to the allowed redirect URLs.
+
+### Opportunities
+
+Admins post in Serve, under Profile, where they can also edit and delete. Volunteers see what is coming up, sign up and can cancel. "People needed" limits the places, and the database stops anyone taking more than that. An opportunity leaves the list a day after it ends.
+
+The opportunities migration replaces every older policy on `volunteer_opportunities` and `shift_signups`.
 
 ## What stays on the device
 
