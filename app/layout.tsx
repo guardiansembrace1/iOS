@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Playfair_Display, Inter } from "next/font/google";
-import { Book, Heart, Home, ShieldCheck, Users } from "lucide-react";
+import { Book, Heart, Home, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useProfile } from "@/lib/useProfile";
 import Header from "@/components/Header";
 import "./globals.css";
@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const tabs = [
     { href: "/today", label: "Today", Icon: Home },
     { href: "/bible", label: "Bible", Icon: Book },
+    { href: "/ask", label: "Ask", Icon: Sparkles },
     { href: "/mission", label: "Mission", Icon: ShieldCheck },
     { href: "/give", label: "Give", Icon: Heart },
     ...(role === "volunteer" || role === "staff" || role === "admin"

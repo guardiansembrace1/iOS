@@ -3,8 +3,14 @@ import { supabase } from "./supabase";
 
 /**
  * Client side of the Ask feature. The work happens in the `ask` Edge Function
- * (supabase/functions/ask), which is also where the Anthropic key lives.
+ * (supabase/functions/ask), which is also where the AI provider's key lives.
  */
+
+/**
+ * Off until the Edge Function is deployed with an AI provider behind it. While
+ * off, the screens say "Coming soon" and no question leaves the device.
+ */
+export const ASK_ENABLED = process.env.NEXT_PUBLIC_ASK_ENABLED === "true";
 
 /** Matches the limit the function enforces. */
 export const MAX_QUESTION_LENGTH = 500;

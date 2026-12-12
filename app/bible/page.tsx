@@ -70,15 +70,26 @@ export default function BiblePage() {
   const scroller = useRef<HTMLDivElement>(null);
 
   /*
-   * Restore where the reader left off. This has to run after mount rather than
+   * Open the passage in the address (/bible?ref=John 3:16), or else restore
+   * where the reader left off. This has to run after mount rather than
    * in a state initialiser: the page is prerendered at build time, where there
    * is no localStorage, so reading it during render would mismatch hydration.
    */
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    const linked = ref ? parseReference(ref) : null;
+    if (linked) {
+      setBook(linked.book);
+      setChapter(linked.chapter);
+      if (linked.verses) {
+        setTarget({ place: `${linked.book.slug}:${linked.chapter}`, ...linked.verses });
+      }
+    }
+
     try {
       const saved = localStorage.getItem(PLACE_KEY);
-      if (saved) {
+      if (saved && !linked) {
         const { slug, chapter: savedChapter } = JSON.parse(saved);
         const savedBook = getBook(slug);
         if (savedBook && savedChapter >= 1 && savedChapter <= savedBook.chapters) {

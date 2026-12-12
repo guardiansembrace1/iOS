@@ -26,7 +26,7 @@ Ask answers questions only from the text pools a reader has selected, and cites 
 
 | Part | Where |
 |---|---|
-| Sheet in the Bible reader | `components/ask/`, `lib/ask.ts` |
+| Ask page and the sheet in the Bible reader | `app/ask/`, `components/ask/`, `lib/ask.ts` |
 | Edge Function | `supabase/functions/ask/` |
 | Embeddings for ingestion | `supabase/functions/embed/` (service role only) |
 | Tables and search | `supabase/migrations/` |
@@ -39,6 +39,7 @@ Inside `ask`, `domain/` holds the rules, `application/` the use case and the por
 | Name | Where it goes | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` | Already used by the app. Safe to ship. |
+| `NEXT_PUBLIC_ASK_ENABLED` | `.env.local` | Set to `true` once the function is deployed and works. Until then Ask shows "Coming soon" and sends nothing. |
 | `ANTHROPIC_API_KEY` | Supabase Edge Function secret | Never put it in `.env.local` or any `NEXT_PUBLIC_` name. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `.env.ingest`, on the machine that runs ingestion | Full database access. Git ignores the file. Supabase gives its functions these values itself. |
 
