@@ -1,17 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.116.0";
+import { ipOf } from "../../_shared/caller-ip.ts";
 import type { Caller } from "../application/ports.ts";
-
-/**
- * Cloudflare sets cf-connecting-ip itself, whereas a caller can send any
- * x-forwarded-for it likes. The latter is only there for local runs.
- */
-function ipOf(request: Request): string | null {
-  return (
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    null
-  );
-}
 
 /** The signed-in user if the token is a real session, and the IP either way. */
 export function createIdentify(client: SupabaseClient) {

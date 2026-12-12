@@ -9,3 +9,9 @@ verify_jwt = false # public: signed-out readers may ask, limited by IP
 
 [functions.embed]
 verify_jwt = false # requires the service-role key, checked in the function
+
+[functions.volunteer-apply]
+verify_jwt = false # public form, limited by IP
+
+[functions.volunteer-invite]
+verify_jwt = false # requires an admin's session, checked in the function
