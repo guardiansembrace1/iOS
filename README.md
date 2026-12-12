@@ -76,6 +76,30 @@ npm test
 
 This covers refusals, the crisis path, rate limiting and the migration, which runs on an in-process Postgres. It needs Node 22.18 or later.
 
+## Roles
+
+| Role | Can do |
+|---|---|
+| User | Everything in the app that is open to a signed-in person. Everyone starts here. |
+| Admin | Also sees the Serve and Manage tabs, and the list of people |
+| Super admin | Also changes people's roles |
+
+Each role includes the ones above it in the table. Roles live in `user_roles`, which only the database function `set_user_role` can change. Being an approved volunteer is separate: it is still `profiles.role`, and it opens the Serve tab.
+
+The app only hides what a role cannot use, so every new admin feature also needs a database policy. Use `has_role('admin')`, as the comment in the roles migration shows.
+
+### The first super admin
+
+Run `supabase db push`, have the person sign up in the app, then run this once in the Supabase SQL editor:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'super_admin' from auth.users where email = 'person@example.com'
+on conflict (user_id) do update set role = excluded.role;
+```
+
+After that, use the Manage tab. Have at least two super admins, in case one loses access.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
