@@ -7,13 +7,34 @@ export type SpeechStatus = "idle" | "playing" | "paused";
 
 const noopSubscribe = () => () => {};
 
+// Computers ship with joke voices (Bells, Zarvox, Bad News...) that sound alien,
+// and the first English voice on the list is sometimes one of them. So rank the
+// English voices instead of taking the first: skip novelty ones, prefer the
+// natural-sounding ones, and prefer voices stored on the device so Listen still
+// works with no signal.
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|rocko|eddy|flo\b|reed|sandy|shelley/i;
+const NATURAL = /premium|enhanced|siri|natural|neural/i;
+const PREFERRED = ["samantha", "ava", "allison", "evan", "nathan", "zoe", "alex", "google us english"];
+
+function scoreVoice(v: SpeechSynthesisVoice): number {
+  if (!v.lang?.toLowerCase().startsWith("en")) return -1;
+  if (NOVELTY.test(v.name)) return -1;
+  let score = 1;
+  if (v.lang === "en-US") score += 2;
+  if (v.localService) score += 3;
+  if (NATURAL.test(v.name)) score += 10;
+  const rank = PREFERRED.findIndex((name) => v.name.toLowerCase().includes(name));
+  if (rank >= 0) score += 6 - Math.min(rank, 5);
+  return score;
+}
+
 function pickVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  return (
-    voices.find((v) => v.lang === "en-US" && v.localService) ??
-    voices.find((v) => v.lang?.startsWith("en") && v.localService) ??
-    voices.find((v) => v.lang?.startsWith("en"))
-  );
+  const best = window.speechSynthesis
+    .getVoices()
+    .map((voice) => ({ voice, score: scoreVoice(voice) }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)[0];
+  return best?.voice;
 }
 
 export function useSpeech() {

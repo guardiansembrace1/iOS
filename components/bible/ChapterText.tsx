@@ -5,6 +5,8 @@ interface ChapterTextProps {
   className: string;
   /** Verses to mark after following a reference. */
   highlight?: { start: number; end: number };
+  /** The verse being read aloud right now. */
+  reading?: number | null;
   /** Numbers of verses that are saved or have a note. */
   marked: Set<number>;
   onSelect: (verse: Verse) => void;
@@ -14,10 +16,12 @@ export default function ChapterText({
   verses,
   className,
   highlight,
+  reading = null,
   marked,
   onSelect,
 }: ChapterTextProps) {
   function background(number: number): string {
+    if (number === reading) return "rounded bg-[var(--color-gold)]/35";
     if (highlight && number >= highlight.start && number <= highlight.end) {
       return "rounded bg-[var(--color-gold)]/20";
     }
