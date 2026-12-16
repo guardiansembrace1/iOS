@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Sparkles, Type, Volume2, WifiOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Type, WifiOff } from "lucide-react";
 import AskPanel from "@/components/ask/AskPanel";
 import BackBar, { FOCUS_RING } from "@/components/bible/BackBar";
 import ChapterText from "@/components/bible/ChapterText";
+import ListenButton from "@/components/ListenButton";
 import VerseSheet from "@/components/bible/VerseSheet";
 import BottomSheet from "@/components/BottomSheet";
 import {
@@ -49,6 +50,8 @@ export default function ChapterReader({ location, onNavigate, onOpenChapters }: 
   const [activeVerse, setActiveVerse] = useState<Verse | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [askPassage, setAskPassage] = useState<string | null>(null);
+  // Index (within this chapter's verses) of the verse being read aloud, if any.
+  const [readingIndex, setReadingIndex] = useState<number | null>(null);
 
   // Stored with the chapter it belongs to, so "still loading" is derived and
   // the previous chapter's text never shows under the new heading.
@@ -73,6 +76,16 @@ export default function ChapterReader({ location, onNavigate, onOpenChapters }: 
       active = false;
     };
   }, [book, chapter]);
+
+  // While reading aloud, keep the verse being spoken in view.
+  const readingVerse =
+    readingIndex === null ? null : (loaded?.verses?.[readingIndex]?.number ?? null);
+  useEffect(() => {
+    if (readingVerse === null) return;
+    document
+      .getElementById(`verse-${readingVerse}`)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [readingVerse]);
 
   // Bring the verses that were asked for into view, once they are on the page.
   useEffect(() => {
@@ -129,23 +142,14 @@ export default function ChapterReader({ location, onNavigate, onOpenChapters }: 
       </BackBar>
 
       <div ref={scroller} className="flex-1 overflow-y-auto px-5 pb-10 pt-4">
-        {/*
-          Read-aloud is coming later. This row is where it will live: when it is
-          built, swap this button for <ListenButton verses={...} /> from
-          components/ListenButton.tsx, whose playing state (pause, stop,
-          "Verse 3 of 31") needs the width of a full row.
-        */}
-        <button
-          type="button"
-          disabled
-          aria-label="Listen to this chapter. Coming soon"
-          className="mb-4 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-card-muted)] px-4 text-sm font-medium text-[var(--color-ink-muted)]"
-        >
-          <Volume2 size={16} aria-hidden /> Listen
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[var(--color-gold-dark)]">
-            Soon
-          </span>
-        </button>
+        {/* Reads the chapter with the phone's own voice. The key makes it stop when the chapter changes. */}
+        <div className="mb-4 min-h-11">
+          <ListenButton
+            key={chapterRef}
+            verses={loaded?.verses?.map(verseText) ?? []}
+            onVerse={setReadingIndex}
+          />
+        </div>
 
         {!loaded && (
           <div className="animate-pulse space-y-3">
@@ -164,6 +168,7 @@ export default function ChapterReader({ location, onNavigate, onOpenChapters }: 
             verses={loaded.verses}
             className={size.className}
             highlight={highlight}
+            reading={readingVerse}
             marked={marked}
             onSelect={setActiveVerse}
           />
