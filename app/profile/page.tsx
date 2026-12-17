@@ -8,6 +8,7 @@ import {
   Heart,
   KeyRound,
   LifeBuoy,
+  Lock,
   LogOut,
   Mail,
   Pencil,
@@ -61,15 +62,15 @@ export default function ProfilePage() {
     setNotice(null);
     setBusy(true);
     // Deleting an auth user cannot be done with the public key, so this calls a
-    // database function that deletes the caller's own account. See the note in
-    // the pull request for the SQL that creates it.
+    // database function that deletes the caller's own account.
     const { error } = await supabase.rpc("delete_own_account");
     setBusy(false);
 
     if (error) {
       setNotice({
         tone: "error",
-        text: "We could not delete your account automatically. Please email info@guardiansembrace.org and we will remove it for you.",
+        // P0001 is a rule the database explains, such as being the last super admin.
+        text: error.code === "P0001" ? error.message : "We could not delete your account automatically. Please email info@guardiansembrace.org and we will remove it for you.",
       });
       setConfirmDelete(false);
       return;
@@ -131,6 +132,12 @@ export default function ProfilePage() {
             Apply to volunteer
           </Link>
         </div>
+        <Link
+          href="/privacy"
+          className="mt-3 flex min-h-11 items-center justify-center text-sm font-semibold text-[var(--color-gold-dark)]"
+        >
+          Privacy
+        </Link>
       </div>
     );
   }
@@ -218,6 +225,7 @@ export default function ProfilePage() {
           title="Legal and 501(c)(3) information"
           subtitle="EIN 33-3158917"
         />
+        <Row href="/privacy" icon={Lock} title="Privacy" />
         <Row
           href="mailto:info@guardiansembrace.org"
           external
@@ -240,8 +248,9 @@ export default function ProfilePage() {
             Delete your account?
           </p>
           <p className="mb-4 text-xs leading-relaxed text-red-700">
-            This removes your account, notes and volunteer sign-ups permanently. Your giving records are kept, because the ministry has to
-            keep them for tax purposes. This cannot be undone.
+            This removes your account, notes and volunteer sign-ups permanently. Your
+            giving records are kept, because the ministry has to keep them for tax
+            purposes. This cannot be undone.
           </p>
           <div className="flex gap-2">
             <button
