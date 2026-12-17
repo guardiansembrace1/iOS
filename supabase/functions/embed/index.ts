@@ -5,25 +5,25 @@
  * its text here. Requires the service-role key.
  */
 import { embed } from "../_shared/gte-small.ts";
-import { serviceKeys } from "../_shared/keys.ts";
+import { requireEnv } from "../_shared/keys.ts";
 
 const MAX_TEXTS = 20;
 
-async function sameSecret(a: string, b: string): Promise<boolean> {
-  // Comparing digests keeps the timing independent of where the keys differ.
-  const digest = async (value: string) =>
-    new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-  const [left, right] = await Promise.all([digest(a), digest(b)]);
-  return left.reduce((diff, byte, i) => diff | (byte ^ right[i]), 0) === 0;
-}
-
+/**
+ * Asks the database, by reading a table only the service role may read.
+ * Comparing with the function's own key is not enough: a project can have
+ * several valid service keys, and the function is not given all of them.
+ */
 async function isServiceRole(request: Request): Promise<boolean> {
-  const presented =
+  const key =
     request.headers.get("apikey") ??
     request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!presented) return false;
-  const matches = await Promise.all(serviceKeys().map((key) => sameSecret(presented, key)));
-  return matches.includes(true);
+  if (!key) return false;
+
+  const url = `${requireEnv("SUPABASE_URL")}/rest/v1/ask_rate_limits?select=hits&limit=0`;
+  const response = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  await response.body?.cancel();
+  return response.ok;
 }
 
 function isTextList(value: unknown): value is string[] {
