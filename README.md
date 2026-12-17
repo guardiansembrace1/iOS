@@ -120,7 +120,7 @@ You only do this once per project. You need the [Supabase CLI](https://supabase.
 | `RESEND_API_KEY` | The key from [Resend](https://resend.com), which sends our emails |
 | `EMAIL_FROM` | The sender, such as `Guardian's Embrace <volunteers@example.org>`. The domain has to be verified in Resend. |
 
-A few things were made by hand in the Supabase dashboard and aren't in this repo: the `profiles` and `notes` tables, and the `delete_own_account` function behind "Delete my account". A brand-new Supabase project needs those too.
+A few things were made by hand in the Supabase dashboard and aren't in this repo: the `profiles` and `notes` tables. A brand-new Supabase project needs those too.
 
 Ask has its own setup. See [docs/ask.md](docs/ask.md).
 
