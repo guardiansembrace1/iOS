@@ -4,7 +4,7 @@
  * This file just wires the parts together:
  *   domain/          rules and wording, no I/O
  *   application/     the use case, and the ports it needs
- *   infrastructure/  Supabase and Claude behind those ports
+ *   infrastructure/  Supabase and OpenAI behind those ports
  *   http/            request parsing, status codes, CORS
  */
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
@@ -14,7 +14,7 @@ import { requireEnv, serviceKey } from "../_shared/keys.ts";
 import { createAskQuestion } from "./application/ask-question.ts";
 import { createHandler } from "./http/handler.ts";
 import { createIdentify } from "./infrastructure/caller-identity.ts";
-import { createClaudeWriter } from "./infrastructure/claude-writer.ts";
+import { createOpenAIWriter } from "./infrastructure/openai-writer.ts";
 import { createLibrary } from "./infrastructure/supabase-library.ts";
 import { createRateLimiter } from "./infrastructure/supabase-rate-limiter.ts";
 
@@ -26,7 +26,7 @@ const supabase = createClient(requireEnv("SUPABASE_URL"), key, {
 const ask = createAskQuestion({
   rateLimiter: createRateLimiter(supabase, key),
   library: createLibrary(supabase, embed),
-  writer: createClaudeWriter(() => requireEnv("ANTHROPIC_API_KEY")),
+  writer: createOpenAIWriter(() => requireEnv("OPEN_AI_API_KEY")),
 });
 
 Deno.serve(createHandler({ ask, identify: createIdentify(supabase), corsHeaders }));
