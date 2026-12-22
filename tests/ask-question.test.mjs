@@ -1,4 +1,4 @@
-/** The Ask use case, with in-memory stand-ins for Supabase and Claude. */
+/** The Ask use case, with in-memory stand-ins for Supabase and the AI. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -57,7 +57,7 @@ test("answers with citations taken from the passages", async () => {
   });
 });
 
-test("refuses without calling Claude when no passage is relevant", async () => {
+test("refuses without calling the AI when no passage is relevant", async () => {
   const { run, calls } = setUp({ found: [] });
   const result = await run("What is the best laptop?");
   assert.equal(result.refused, true);
@@ -65,7 +65,7 @@ test("refuses without calling Claude when no passage is relevant", async () => {
   assert.equal(calls.write.length, 0);
 });
 
-test("refuses when Claude finds no answer in the passages", async () => {
+test("refuses when the AI finds no answer in the passages", async () => {
   const { run } = setUp({ found: [JOHN], draft: { status: "not_in_passages" } });
   assert.equal((await run("Who won the World Cup?")).refused, true);
 });
@@ -92,7 +92,7 @@ test("names the pool in the answer when several are selected", async () => {
   );
 });
 
-test("crisis gets 988 before limits, search or Claude", async () => {
+test("crisis gets 988 before limits, search or the AI", async () => {
   const { run, calls } = setUp({ allowed: false });
   for (const question of ["I want to kill myself", `${"x ".repeat(MAX_QUESTION_LENGTH)} I want to die`]) {
     const result = await run(question);
@@ -104,7 +104,7 @@ test("crisis gets 988 before limits, search or Claude", async () => {
   assert.deepEqual(calls, { consume: 0, search: 0, chapters: [], write: [] });
 });
 
-test("crisis noticed only by Claude gets the same message", async () => {
+test("crisis noticed only by the AI gets the same message", async () => {
   const { run } = setUp({ found: [PSALM], draft: { status: "crisis" } });
   const result = await run("Would anyone notice if I was gone?");
   assert.equal(result.crisis, true);

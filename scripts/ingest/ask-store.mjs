@@ -6,7 +6,10 @@ import { createClient } from "@supabase/supabase-js";
 
 const PAGE = 1000;
 const DELETE_BATCH = 100;
-const EMBED_ATTEMPTS = 4;
+const EMBED_ATTEMPTS = 8;
+const LONGEST_PAUSE = 15_000;
+/** The status an Edge Function ends with when it runs out of CPU or memory. */
+const OUT_OF_RESOURCES = 546;
 
 function unwrap({ data, error }, action) {
   if (error) throw new Error(`Could not ${action}: ${error.message}`);
@@ -20,7 +23,29 @@ export function createAskStore(url, serviceKey) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  /** Retries, because a long run will meet the odd cold start or CPU limit. */
+  async function embed(texts) {
+    for (let attempt = 1; ; attempt++) {
+      const { data, error } = await client.functions.invoke("embed", { body: { texts } });
+      if (!error) return data.embeddings;
+
+      const status = error.context?.status;
+      const permanent = status === 400 || status === 401 || status === 404;
+      if (permanent || attempt === EMBED_ATTEMPTS) {
+        throw new Error(`The embed function failed (${status ?? "no response"}): ${error.message}`);
+      }
+      await pause(Math.min(1000 * 2 ** (attempt - 1), LONGEST_PAUSE));
+
+      if (status === OUT_OF_RESOURCES && texts.length > 1) {
+        const half = Math.ceil(texts.length / 2);
+        return [...(await embed(texts.slice(0, half))), ...(await embed(texts.slice(half)))];
+      }
+    }
+  }
+
   return {
+    embed,
+
     /** Creates or updates the pool. is_active is left as it is. */
     async savePool(pool) {
       const result = await client
@@ -70,21 +95,6 @@ export function createAskStore(url, serviceKey) {
             .in("ref", refs.slice(i, i + DELETE_BATCH)),
           "remove outdated passages"
         );
-      }
-    },
-
-    /** Retries, because a long run will meet the odd cold start or CPU limit. */
-    async embed(texts) {
-      for (let attempt = 1; ; attempt++) {
-        const { data, error } = await client.functions.invoke("embed", { body: { texts } });
-        if (!error) return data.embeddings;
-
-        const status = error.context?.status;
-        const permanent = status === 400 || status === 401 || status === 404;
-        if (permanent || attempt === EMBED_ATTEMPTS) {
-          throw new Error(`The embed function failed (${status ?? "no response"}): ${error.message}`);
-        }
-        await pause(1000 * 2 ** (attempt - 1));
       }
     },
   };

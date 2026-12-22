@@ -25,8 +25,8 @@ const POOL = {
 };
 
 // Small, because embedding is CPU work and an Edge Function call has a CPU limit.
-const BATCH = 8;
-const PARALLEL = 4;
+const BATCH = 4;
+const PARALLEL = 3;
 
 function requireEnv(name) {
   const value = process.env[name];
