@@ -1,7 +1,7 @@
 /**
- * Builds the devotional plans from the ministry's lessons.
+ * Builds the devotional plans and year-long studies from the ministry's lessons.
  *
- *   node scripts/devotionals/build.mjs <folder with text/ei and text/guard>
+ *   node scripts/devotionals/build.mjs <folder with text/ei, text/guard, text/finance, text/leadership>
  *
  * The lessons are downloaded as plain text first (see docs/devotionals.md).
  * Writes public/devotionals/<plan>/index.json and one file per day, and lists
@@ -9,8 +9,8 @@
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseReference } from "../../lib/bible.ts";
-import { parseLesson } from "./parse.mjs";
+import { BOOKS, parseReference, referenceFor } from "../../lib/bible.ts";
+import { parseLesson, parseStudy, studyPassage } from "./parse.mjs";
 
 const source = process.argv[2];
 if (!source) throw new Error("Usage: node scripts/devotionals/build.mjs <materials folder>");
@@ -42,6 +42,22 @@ const PLANS = [
   },
 ];
 
+/** Studies: one a day in Bible order, then the topical ones. No verse reminders. */
+const STUDIES = [
+  {
+    id: "financial-stewardship",
+    folder: "finance",
+    title: "Financial Stewardship",
+    description: "A study a day through the Old Testament on acquiring, sustaining and passing on wealth God's way.",
+  },
+  {
+    id: "leadership",
+    folder: "leadership",
+    title: "Leadership",
+    description: "A study a day from Genesis to Jude on leading with God's authority, humility and wisdom.",
+  },
+];
+
 function titleCase(text) {
   if (text !== text.toUpperCase()) return text;
   const small = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "when", "with"]);
@@ -56,6 +72,18 @@ function titleCase(text) {
 const opens = (ref) => parseReference(ref.replace(/-\d+:\d+$/, "")) !== null;
 
 rmSync(OUT, { recursive: true, force: true });
+const writePlan = (plan, days) => {
+  writeFileSync(
+    join(OUT, plan.id, "index.json"),
+    JSON.stringify({
+      id: plan.id,
+      title: plan.title,
+      description: plan.description,
+      days: days.map((d, i) => ({ day: i + 1, title: d.title })),
+    })
+  );
+};
+
 for (const plan of PLANS) {
   const dir = join(source, "text", plan.folder);
   const lessons = [];
@@ -89,4 +117,48 @@ for (const plan of PLANS) {
   );
   console.log(`${plan.title}: ${lessons.length} days`);
   for (const p of problems) console.log("  check", p);
+}
+
+for (const plan of STUDIES) {
+  const dir = join(source, "text", plan.folder);
+  const studies = [];
+  for (const file of readdirSync(dir)) {
+    const text = readFileSync(join(dir, file), "utf8");
+    if (text.length < 400) continue; // a few files in the folder are empty
+    const name = text.split("\n")[0].replace(/^SOURCE: \/[^/]+\//, "").replace(/\.docx$/i, "").trim();
+    const passage = studyPassage(name, BOOKS);
+    const title = (name.includes("_ ") ? name.slice(name.indexOf("_ ") + 2) : name).replace(/_/g, ":").trim();
+    studies.push({ name, title, passage, sections: parseStudy(text) });
+  }
+  const at = (s) => (s.passage ? BOOKS.indexOf(s.passage.book) * 1000 + s.passage.from : 1e9);
+  studies.sort((a, b) => at(a) - at(b) || a.name.localeCompare(b.name));
+
+  mkdirSync(join(OUT, plan.id), { recursive: true });
+  studies.forEach((study, i) => {
+    const { passage } = study;
+    const readings = passage
+      ? Array.from({ length: passage.to - passage.from + 1 }, (_, k) => ({
+          ref: referenceFor(passage.book, passage.from + k),
+          note: null,
+        }))
+      : [];
+    writeFileSync(
+      join(OUT, plan.id, `${i + 1}.json`),
+      JSON.stringify({
+        day: i + 1,
+        week: null,
+        title: study.title,
+        weekTheme: passage
+          ? `${referenceFor(passage.book, passage.from)}${passage.to > passage.from ? `–${passage.to}` : ""}`
+          : "Topical study",
+        theme: null,
+        readings,
+        verses: [],
+        sections: study.sections,
+      })
+    );
+  });
+  writePlan(plan, studies);
+  const topical = studies.filter((s) => !s.passage).length;
+  console.log(`${plan.title}: ${studies.length} days (${topical} topical at the end)`);
 }

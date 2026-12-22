@@ -166,3 +166,65 @@ export function parseLesson(text, { title }) {
     ].filter(Boolean),
   };
 }
+
+// --- studies (Financial Stewardship, Leadership) -------------------------------
+
+/**
+ * Where a study sits in the Bible, from its file name: "Genesis 1-4_ From …",
+ * "Psalms 13–16_ …", "Lessons from Joshua 21-24_ …" or a whole book, "James_ …".
+ * Null for a topical study.
+ */
+export function studyPassage(name, books) {
+  const byName = (raw) => {
+    const n = raw.replace(/^Psalms?$/, "Psalm").replace(/^Song of Songs$/, "Song of Solomon");
+    return books.find((b) => b.name === n || (b.slug === "psalms" && n === "Psalm"));
+  };
+  const range = /((?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)?)\s*(?:Chapters?|Ch\.?)?\s*(\d+)(?:\s*[-–—]\s*(\d+))?/g;
+  for (const m of name.matchAll(range)) {
+    const book = byName(m[1]);
+    if (!book) continue;
+    const from = Number(m[2]);
+    const to = Math.min(Number(m[3] ?? m[2]), book.chapters);
+    if (from >= 1 && from <= to) return { book, from, to };
+  }
+  const whole = /^((?:[1-3] )?[A-Z][a-z]+)_/.exec(name);
+  const book = whole && byName(whole[1]);
+  return book ? { book, from: 1, to: book.chapters } : null;
+}
+
+const QUOTE_AFTER_REF = /([\d)])\s*[–—:-]?\s*["“][^"”]{12,}["”]\.?/g;
+
+/**
+ * A study as titled sections. Bible quotes that follow a reference are left
+ * out, keeping the reference; the reader opens the KJV from today's reading.
+ */
+export function parseStudy(text) {
+  const lines = text
+    .split("\n")
+    .map(clean)
+    .filter((line) => line && !/^SOURCE:/.test(line) && !/^_+$/.test(line))
+    .map((line) => line.replace(QUOTE_AFTER_REF, "$1").trim())
+    .filter(Boolean);
+
+  // A line that is only a reference, such as "Genesis 1:1-3" or
+  // "Supporting Verse (Poetic Books – Psalm 33:9)", is text, not a heading.
+  const isReference = (line) =>
+    new RegExp(`^(?:${REF})$`).test(line) || /\b\d+:\d+/.test(line);
+  const isHeading = (line) =>
+    line.length <= 90 &&
+    !isReference(line) &&
+    !/[.!?:;,"”]$/.test(line) &&
+    /^[A-Z0-9"“]/.test(line) &&
+    line.split(" ").length <= 14;
+
+  const sections = [];
+  for (const line of lines) {
+    if (isHeading(line) || !sections.length) {
+      sections.push({ heading: isHeading(line) ? line : "", paragraphs: isHeading(line) ? [] : [line] });
+    } else {
+      sections.at(-1).paragraphs.push(line);
+    }
+  }
+  // A heading followed by another heading is folded into the next one.
+  return sections.filter((s) => s.paragraphs.length);
+}

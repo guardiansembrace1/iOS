@@ -104,8 +104,11 @@ test("every built day exists, opens in the Bible, and has verses for the day", a
     for (let day = 1; day <= plan.days; day++) {
       const lesson = JSON.parse(await readFile(new URL(`${day}.json`, dir), "utf8"));
       assert.ok(lesson.title, `${plan.id} day ${day} title`);
-      assert.ok(lesson.verses.length >= 3, `${plan.id} day ${day} verses`);
-      assert.ok(lesson.readings.length >= 1, `${plan.id} day ${day} readings`);
+      if (plan.kind === "devotional") {
+        assert.ok(lesson.verses.length >= 3, `${plan.id} day ${day} verses`);
+        assert.ok(lesson.readings.length >= 1, `${plan.id} day ${day} readings`);
+      }
+      assert.ok(lesson.sections.length >= 1, `${plan.id} day ${day} sections`);
       for (const { ref } of [...lesson.readings, ...lesson.verses]) {
         assert.ok(parseReference(readerRefFor(ref)), `${plan.id} day ${day}: ${ref}`);
       }
