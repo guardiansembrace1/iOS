@@ -124,7 +124,7 @@ A few things were made by hand in the Supabase dashboard and aren't in this repo
 
 Ask has its own setup. See [docs/ask.md](docs/ask.md).
 
-Before release, go through [docs/release.md](docs/release.md).
+Before release, go through [docs/release.md](docs/release.md). The daily devotionals are explained in [docs/devotionals.md](docs/devotionals.md).
 
 ## Building the iPhone app
 
