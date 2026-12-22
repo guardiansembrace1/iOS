@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BookOpen, Sparkles } from "lucide-react";
 import { readerRefFor, type DayVerse } from "@/lib/devotionals";
 import { card, chip, eyebrow } from "./styles";
-import { useKjvText } from "./useKjvText";
+import { useKjvText } from "@/components/bible/useKjvText";
 
 interface VerseCardProps {
   verse: DayVerse;
