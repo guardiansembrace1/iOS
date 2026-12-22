@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import FormBanner from "@/components/auth/FormBanner";
@@ -79,7 +80,7 @@ export default function VolunteerApplyPage() {
     <div className="p-5 pb-10">
       <PageHeader
         title="Volunteer with us"
-        subtitle="Tell us a bit about yourself. No account needed."
+        subtitle="Tell us a bit about yourself."
         back={{ href: "/mission", label: "Mission" }}
       />
 
@@ -150,7 +151,10 @@ export default function VolunteerApplyPage() {
           {sending ? "Sending…" : "Send application"}
         </button>
         <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          Only our team sees your details, and we use them only to reply to you about volunteering.
+          Only our team sees your details, and we use them only to reply to you about volunteering.{" "}
+          <Link href="/privacy" className="font-semibold text-[var(--color-gold-dark)] underline">
+            Privacy
+          </Link>
         </p>
       </form>
     </div>

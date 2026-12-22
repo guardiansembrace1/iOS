@@ -81,13 +81,12 @@ function EditProfileForm({
     const { error: authError } = await supabase.auth.updateUser({
       data: { full_name: trimmed },
     });
-    // Mirror it onto the profiles row too, for staff screens that read from
-    // there. Ignored if the table has no full_name column yet — the name in
-    // user metadata above is the one the app reads.
+    // Mirrored onto the profiles row. The name in user metadata above is the
+    // one the app reads.
     if (!authError) {
       await supabase
         .from("profiles")
-        .update({ full_name: trimmed })
+        .update({ display_name: trimmed })
         .eq("id", userId);
     }
     setSaving(false);

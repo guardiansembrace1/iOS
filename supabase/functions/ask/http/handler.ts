@@ -5,6 +5,7 @@ import type { Question } from "../domain/types.ts";
 
 const STATUS: Record<AskErrorCode, number> = {
   invalid_request: 400,
+  sign_in_required: 401,
   question_too_long: 400,
   unknown_pool: 400,
   rate_limited: 429,
@@ -32,12 +33,16 @@ export function createHandler({ ask, identify, corsHeaders }: HandlerDependencie
     try {
       if (request.method !== "POST") throw new AskError("invalid_request", "Use POST.");
       const question = parseQuestion(await request.text());
-      const { answer, citations, refused, crisis } = await ask(question, await identify(request));
+      const { answer, citations, refused, crisis, questionsLeft } = await ask(
+        question,
+        await identify(request)
+      );
       return reply({
         answer,
         citations: citations.map(({ ref, pool, poolName }) => ({ ref, pool, pool_name: poolName })),
         refused,
         crisis,
+        questions_left_today: questionsLeft ?? null,
       });
     } catch (error) {
       const failure = toAskError(error);

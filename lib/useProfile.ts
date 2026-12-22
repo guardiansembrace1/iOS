@@ -30,7 +30,7 @@ export function useProfile() {
     }
     setUserId(data.user.id);
     setEmail(data.user.email ?? null);
-    // Sign-up stores the name in user metadata; the profiles table may also
+    // The name is kept in user metadata; profiles.display_name may also
     // carry one, and that wins if it is set.
     setFullName((data.user.user_metadata?.full_name as string) ?? null);
     setCreatedAt(data.user.created_at ?? null);
@@ -49,7 +49,7 @@ export function useProfile() {
 
     // No row, or a failed read, means the least access.
     setRole(access?.role ?? "user");
-    if (profile?.full_name) setFullName(profile.full_name as string);
+    if (profile?.display_name) setFullName(profile.display_name as string);
     setLoading(false);
   }
 

@@ -1,6 +1,6 @@
 # Guardian's Embrace app
 
-A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Readers don't need an account. Only volunteers and staff sign in.
+A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Everyone signs in first, with a free account. Volunteers and admins get extra screens.
 
 It's a website built with Next.js, wrapped as an iPhone app with Capacitor. Accounts and shared data live in Supabase.
 
@@ -120,9 +120,11 @@ You only do this once per project. You need the [Supabase CLI](https://supabase.
 | `RESEND_API_KEY` | The key from [Resend](https://resend.com), which sends our emails |
 | `EMAIL_FROM` | The sender, such as `Guardian's Embrace <volunteers@example.org>`. The domain has to be verified in Resend. |
 
-A few things were made by hand in the Supabase dashboard and aren't in this repo: the `profiles` and `notes` tables, and the `delete_own_account` function behind "Delete my account". A brand-new Supabase project needs those too.
+A few things were made by hand in the Supabase dashboard and aren't in this repo: the `profiles` and `notes` tables. A brand-new Supabase project needs those too.
 
 Ask has its own setup. See [docs/ask.md](docs/ask.md).
+
+Before release, go through [docs/release.md](docs/release.md). The daily devotionals are explained in [docs/devotionals.md](docs/devotionals.md).
 
 ## Building the iPhone app
 
@@ -149,7 +151,8 @@ Then press Run in Xcode. Do the build and sync again after every code change, or
 | What you see | What's usually wrong |
 |---|---|
 | "relation ... does not exist" | A migration hasn't been run. Run the missing ones in order. |
-| "Sign-in is only for volunteers" | The account has no role yet. Add the person in Manage, or follow step 2 above for the first super admin. |
+| No confirmation email arrives | Supabase's own email only sends a few an hour. Set up Resend as the email sender, see [docs/release.md](docs/release.md). |
+| A volunteer can't see Serve | Their account has the plain user role. Make them a volunteer in Manage. |
 | Serve shows an error | The opportunities migration hasn't been run |
 | An application or invite won't send | The two volunteer functions haven't been deployed |
 | No emails arrive | One of the email secrets is missing, or the domain isn't verified in Resend |

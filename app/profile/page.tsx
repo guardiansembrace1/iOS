@@ -3,18 +3,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bookmark,
   ChevronRight,
   Heart,
   KeyRound,
   LifeBuoy,
+  Lock,
   LogOut,
   Mail,
   Pencil,
   Scale,
   ShieldCheck,
   Trash2,
-  UserRound,
   Users,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -61,15 +60,15 @@ export default function ProfilePage() {
     setNotice(null);
     setBusy(true);
     // Deleting an auth user cannot be done with the public key, so this calls a
-    // database function that deletes the caller's own account. See the note in
-    // the pull request for the SQL that creates it.
+    // database function that deletes the caller's own account.
     const { error } = await supabase.rpc("delete_own_account");
     setBusy(false);
 
     if (error) {
       setNotice({
         tone: "error",
-        text: "We could not delete your account automatically. Please email info@guardiansembrace.org and we will remove it for you.",
+        // P0001 is a rule the database explains, such as being the last super admin.
+        text: error.code === "P0001" ? error.message : "We could not delete your account automatically. Please email info@guardiansembrace.org and we will remove it for you.",
       });
       setConfirmDelete(false);
       return;
@@ -88,52 +87,8 @@ export default function ProfilePage() {
     );
   }
 
-  // ---------------------------------------------------------------- guest
-  if (!userId) {
-    return (
-      <div className="flex min-h-full flex-col px-6 py-10">
-        <div className="mb-7">
-          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-bg-dark)]">
-            <UserRound size={24} color="var(--color-gold)" />
-          </div>
-          <h1 className="mb-1.5 font-[family-name:var(--font-heading)] text-[27px] leading-tight text-[var(--color-ink)]">
-            Volunteers and staff
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Only volunteers and staff need to sign in. The Bible, reading plans,
-            saved verses and giving all work without an account.
-          </p>
-        </div>
-
-        <ul className="mb-8 space-y-3">
-          <Benefit icon={Users} title="Already a volunteer?">
-            Sign in to see opportunities and sign up for shifts.
-          </Benefit>
-          <Benefit icon={Heart} title="Want to serve with us?">
-            Apply in a minute. We will send you a link if you are approved.
-          </Benefit>
-          <Benefit icon={Bookmark} title="Just reading?">
-            Your verses, notes and plan are kept on this device.
-          </Benefit>
-        </ul>
-
-        <div className="space-y-3">
-          <Link
-            href="/sign-in"
-            className="block rounded-xl bg-[var(--color-gold)] p-3.5 text-center text-sm font-semibold text-white shadow-sm"
-          >
-            Volunteer sign-in
-          </Link>
-          <Link
-            href="/volunteer-apply"
-            className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-center text-sm font-semibold text-[var(--color-ink)]"
-          >
-            Apply to volunteer
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  // The app sends anyone signed out to the sign-in page.
+  if (!userId) return null;
 
   // ---------------------------------------------------------------- member
   const joined = createdAt
@@ -194,6 +149,14 @@ export default function ProfilePage() {
             }
           />
         )}
+        {!hasRole(role, "volunteer") && (
+          <Row
+            href="/volunteer-apply"
+            icon={Heart}
+            title="Volunteer with us"
+            subtitle="Apply in a minute"
+          />
+        )}
         {hasRole(role, "admin") && (
           <Row
             href="/manage"
@@ -218,6 +181,7 @@ export default function ProfilePage() {
           title="Legal and 501(c)(3) information"
           subtitle="EIN 33-3158917"
         />
+        <Row href="/privacy" icon={Lock} title="Privacy" />
         <Row
           href="mailto:info@guardiansembrace.org"
           external
@@ -240,8 +204,9 @@ export default function ProfilePage() {
             Delete your account?
           </p>
           <p className="mb-4 text-xs leading-relaxed text-red-700">
-            This removes your account, notes and volunteer sign-ups permanently. Your giving records are kept, because the ministry has to
-            keep them for tax purposes. This cannot be undone.
+            This removes your account, notes and volunteer sign-ups permanently. Your
+            giving records are kept, because the ministry has to keep them for tax
+            purposes. This cannot be undone.
           </p>
           <div className="flex gap-2">
             <button
@@ -273,28 +238,6 @@ export default function ProfilePage() {
 }
 
 // ---------------------------------------------------------------- pieces
-
-function Benefit({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: React.ElementType;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="flex gap-3">
-      <Icon size={18} color="var(--color-gold)" className="mt-0.5 shrink-0" />
-      <div>
-        <p className="text-sm font-semibold text-[var(--color-ink)]">{title}</p>
-        <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          {children}
-        </p>
-      </div>
-    </li>
-  );
-}
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (

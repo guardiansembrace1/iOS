@@ -34,4 +34,6 @@ export interface Answer {
   refused: boolean;
   /** True when `answer` points to crisis support instead. */
   crisis: boolean;
+  /** Questions the person has left today, when this one was counted. */
+  questionsLeft?: number;
 }

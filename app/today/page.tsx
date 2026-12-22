@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Bookmark, Share2 } from "lucide-react";
+import DevotionalCard from "@/components/today/DevotionalCard";
 import PlanCard from "@/components/today/PlanCard";
 import { useSavedVerses } from "@/lib/saved-verses";
 import { shareVerse } from "@/lib/share";
@@ -17,25 +18,28 @@ function greetingFor(hour: number): string {
   return hour < 18 ? "Good afternoon" : "Good evening";
 }
 
+const noChanges = () => () => {};
+
+/**
+ * The verse and date depend on the moment and the device, so they are picked
+ * only in the browser, never in the prerendered page. The key gives a new verse
+ * each time this tab is opened again.
+ */
 export default function TodayPage() {
   const pathname = usePathname();
-  const [verse, setVerse] = useState<Verse | null>(null);
-  const [dateLabel, setDateLabel] = useState("");
-  const [greeting, setGreeting] = useState("Welcome");
+  const inBrowser = useSyncExternalStore(noChanges, () => true, () => false);
+  return <Today key={pathname} inBrowser={inBrowser} />;
+}
+
+function Today({ inBrowser }: { inBrowser: boolean }) {
+  const [now] = useState(() => (inBrowser ? new Date() : null));
+  const [verse] = useState<Verse | null>(() => (inBrowser ? pickVerse() : null));
+  const greeting = now ? greetingFor(now.getHours()) : "Welcome";
+  const dateLabel = now
+    ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+    : "";
   const { saved, isSaved, toggle } = useSavedVerses();
   const verseSaved = verse !== null && isSaved(verse.ref);
-
-  // New verse on first load and every time this tab is opened again.
-  // Date and verse are set in an effect (not during render) so the server
-  // and browser HTML always match.
-  useEffect(() => {
-    const now = new Date();
-    setVerse(pickVerse());
-    setGreeting(greetingFor(now.getHours()));
-    setDateLabel(
-      now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
-    );
-  }, [pathname]);
 
   return (
     <div className="p-5 pb-10">
@@ -85,6 +89,7 @@ export default function TodayPage() {
         )}
       </div>
 
+      <DevotionalCard />
       <PlanCard />
     </div>
   );

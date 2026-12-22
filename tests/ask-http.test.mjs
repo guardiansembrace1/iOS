@@ -33,6 +33,7 @@ test("returns the documented shape", async () => {
       citations: [{ ...citation, poolName: "KJV" }],
       refused: false,
       crisis: false,
+      questionsLeft: 12,
     };
   });
   assert.equal(response.status, 200);
@@ -41,6 +42,7 @@ test("returns the documented shape", async () => {
     citations: [{ ...citation, pool_name: "KJV" }],
     refused: false,
     crisis: false,
+    questions_left_today: 12,
   });
 });
 

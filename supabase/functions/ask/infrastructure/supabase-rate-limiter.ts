@@ -1,28 +1,34 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.116.0";
-import { hashIp } from "../../_shared/caller-ip.ts";
-import type { Caller, RateLimiter } from "../application/ports.ts";
+import { DAILY_QUESTIONS, QUESTIONS_PER_PASSAGE } from "../domain/limits.ts";
+import type { RateLimiter } from "../application/ports.ts";
 
-const WINDOW_SECONDS = 60 * 60;
-const USER_LIMIT = 30;
-// Higher than for one user, because a whole church can share one address.
-const IP_LIMIT = 60;
+/** The day's questions come back at midnight here. */
+const TIME_ZONE = "America/New_York";
 
-export function createRateLimiter(client: SupabaseClient, hashSecret: string): RateLimiter {
-  async function subjectFor({ userId, ip }: Caller): Promise<string> {
-    return userId ? `user:${userId}` : `ip:${await hashIp(ip, hashSecret)}`;
-  }
-
+export function createRateLimiter(client: SupabaseClient): RateLimiter {
   return {
-    async consume(caller) {
+    async consume(userId, passageRef) {
       const { data, error } = await client
-        .rpc("consume_ask_quota", {
-          p_subject: await subjectFor(caller),
-          p_limit: caller.userId ? USER_LIMIT : IP_LIMIT,
-          p_window_seconds: WINDOW_SECONDS,
+        .rpc("consume_ask_questions", {
+          p_user: userId,
+          p_passage: passageRef,
+          p_day_limit: DAILY_QUESTIONS,
+          p_verse_limit: QUESTIONS_PER_PASSAGE,
+          p_time_zone: TIME_ZONE,
         })
-        .single<{ allowed: boolean; retry_after_seconds: number }>();
-      if (error) throw new Error(`consume_ask_quota: ${error.message}`);
-      return { allowed: data.allowed, retryAfterSeconds: data.retry_after_seconds };
+        .single<{
+          allowed: boolean;
+          limit_reached: "day" | "verse" | null;
+          retry_after_seconds: number;
+          questions_left: number;
+        }>();
+      if (error) throw new Error(`consume_ask_questions: ${error.message}`);
+      if (data.allowed) return { allowed: true, questionsLeft: data.questions_left };
+      return {
+        allowed: false,
+        limit: data.limit_reached === "verse" ? "passage" : "day",
+        retryAfterSeconds: data.retry_after_seconds,
+      };
     },
   };
 }

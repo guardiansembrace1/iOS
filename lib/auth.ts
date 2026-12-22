@@ -1,4 +1,3 @@
-import { hasRole, type AssignableRole } from "./roles";
 import { supabase } from "./supabase";
 
 /**
@@ -20,24 +19,25 @@ export function authRedirectUrl(path: string): string | undefined {
 }
 
 /**
- * Signs in, for volunteers and admins only. An account without one of those
- * roles is signed straight back out. Returns a message when it did not work.
+ * Creates an account. Supabase emails a confirmation link (sent through
+ * Resend once SMTP is set up, see docs/release.md), so there is usually no
+ * session until the person clicks it. New accounts have the "user" role.
  */
+export async function signUp(name: string, email: string, password: string) {
+  return supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: authRedirectUrl("/today"),
+      data: { display_name: name },
+    },
+  });
+}
+
+/** Signs in anyone with an account. Returns a message when it did not work. */
 export async function signIn(email: string, password: string): Promise<string | null> {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return friendlyAuthError(error.message);
-
-  const { data: access, error: accessError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", data.user.id)
-    .maybeSingle<{ role: AssignableRole }>();
-  if (!accessError && hasRole(access?.role ?? "user", "volunteer")) return null;
-
-  await signOut();
-  return accessError
-    ? "We could not check your access. Please try again."
-    : "Sign-in is only for volunteers. You can apply from the Mission tab.";
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return error ? friendlyAuthError(error.message) : null;
 }
 
 export async function signOut() {
