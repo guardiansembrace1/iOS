@@ -51,17 +51,14 @@ export default function SignInPage() {
 
   return (
     <AuthShell
-      title="Volunteer sign-in"
-      subtitle="For volunteers and staff. Everything else in the app works without signing in."
+      title="Sign in"
+      subtitle="Welcome back. The Bible and reading plans also work without an account."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">
-            Want to volunteer?{" "}
-            <Link
-              href="/volunteer-apply"
-              className="font-semibold text-[var(--color-gold-dark)]"
-            >
-              Apply here
+            New here?{" "}
+            <Link href="/sign-up" className="font-semibold text-[var(--color-gold-dark)]">
+              Create an account
             </Link>
           </p>
           <Link

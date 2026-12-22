@@ -24,7 +24,8 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Volunteering",
     body: [
       "If you apply, we keep the name, email, phone number and answers you give us. Only our team sees them, and we use them to reply to you about volunteering.",
-      "If you become a volunteer, we also keep your account, your notes and the opportunities you sign up for. Our admins can see your name, your email and what you signed up for.",
+      "If you create an account, we keep your name and email so you can sign in. We send account emails, like the confirmation link, through Resend.",
+      "If you become a volunteer, we also keep your notes and the opportunities you sign up for. Our admins can see your name, your email and what you signed up for.",
     ],
   },
   {
@@ -42,7 +43,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Deleting your information",
     body: [
-      "Volunteers can delete their account in Profile. That also removes their notes, sign-ups and application. If you applied but have no account, email us and we will delete your application.",
+      "You can delete your account in Profile. That also removes your notes, sign-ups and application. If you applied but have no account, email us and we will delete your application.",
     ],
   },
 ];

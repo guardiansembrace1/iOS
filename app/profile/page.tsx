@@ -98,16 +98,16 @@ export default function ProfilePage() {
             <UserRound size={24} color="var(--color-gold)" />
           </div>
           <h1 className="mb-1.5 font-[family-name:var(--font-heading)] text-[27px] leading-tight text-[var(--color-ink)]">
-            Volunteers and staff
+            Your account
           </h1>
           <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Only volunteers and staff need to sign in. The Bible, reading plans,
-            saved verses and giving all work without an account.
+            An account is free and optional. The Bible, reading plans, saved
+            verses and giving all work without one.
           </p>
         </div>
 
         <ul className="mb-8 space-y-3">
-          <Benefit icon={Users} title="Already a volunteer?">
+          <Benefit icon={Users} title="Volunteers">
             Sign in to see opportunities and sign up for shifts.
           </Benefit>
           <Benefit icon={Heart} title="Want to serve with us?">
@@ -123,7 +123,13 @@ export default function ProfilePage() {
             href="/sign-in"
             className="block rounded-xl bg-[var(--color-gold)] p-3.5 text-center text-sm font-semibold text-white shadow-sm"
           >
-            Volunteer sign-in
+            Sign in
+          </Link>
+          <Link
+            href="/sign-up"
+            className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-center text-sm font-semibold text-[var(--color-ink)]"
+          >
+            Create an account
           </Link>
           <Link
             href="/volunteer-apply"
@@ -199,6 +205,14 @@ export default function ProfilePage() {
                 ? "Post and join opportunities"
                 : "Find and join opportunities"
             }
+          />
+        )}
+        {!hasRole(role, "volunteer") && (
+          <Row
+            href="/volunteer-apply"
+            icon={Heart}
+            title="Volunteer with us"
+            subtitle="Apply in a minute"
           />
         )}
         {hasRole(role, "admin") && (
