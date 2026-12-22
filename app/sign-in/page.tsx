@@ -45,14 +45,14 @@ export default function SignInPage() {
       return;
     }
 
-    router.push("/profile");
+    router.replace("/today");
     router.refresh();
   }
 
   return (
     <AuthShell
       title="Sign in"
-      subtitle="Welcome back. The Bible and reading plans also work without an account."
+      subtitle="Sign in to read, follow a plan and ask questions about the Bible."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">
@@ -62,10 +62,10 @@ export default function SignInPage() {
             </Link>
           </p>
           <Link
-            href="/today"
+            href="/privacy"
             className="block text-center text-sm font-medium text-[var(--color-ink-muted)] underline"
           >
-            Back to the app
+            Privacy
           </Link>
         </div>
       }

@@ -120,6 +120,7 @@ export default function AskPanel({
           pastoral or doctrinal authority, so check the passages and talk with your pastor. Your
           question is sent to an outside AI company. Please leave out private details.
         </p>
+        <p>You can ask 15 questions a day, and up to 3 about any one verse or passage.</p>
         <p>
           In crisis, or thinking about harming yourself?{" "}
           <a

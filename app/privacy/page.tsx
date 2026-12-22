@@ -8,7 +8,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Reading the Bible",
     body: [
-      "You don't need an account to read, follow a plan, save verses or write notes. Those stay on your device and we can't see them. Deleting the app deletes them.",
+      "You need an account to use the app. Your saved verses, notes and reading plan stay on your device and we can't see them. Deleting the app deletes them.",
       "There are no ads, and we don't track you across other apps or websites.",
     ],
   },
@@ -17,7 +17,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     body: [
       "When you use Ask, your question goes to our server and then to an outside AI company that writes the answer: Anthropic, which makes Claude, or OpenAI. Please don't include private details.",
       "We don't keep your question. The AI company may keep it for a short time to check for misuse, as its own terms allow.",
-      "To stop misuse, we count how many questions come from each account or internet address. The address is scrambled before it is stored.",
+      "Each account can ask 15 questions a day. To keep to that, we count your questions for the day, and which verse they were about. We don't keep the questions."
     ],
   },
   {

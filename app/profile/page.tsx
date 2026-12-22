@@ -3,7 +3,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bookmark,
   ChevronRight,
   Heart,
   KeyRound,
@@ -15,7 +14,6 @@ import {
   Scale,
   ShieldCheck,
   Trash2,
-  UserRound,
   Users,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -89,64 +87,8 @@ export default function ProfilePage() {
     );
   }
 
-  // ---------------------------------------------------------------- guest
-  if (!userId) {
-    return (
-      <div className="flex min-h-full flex-col px-6 py-10">
-        <div className="mb-7">
-          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-bg-dark)]">
-            <UserRound size={24} color="var(--color-gold)" />
-          </div>
-          <h1 className="mb-1.5 font-[family-name:var(--font-heading)] text-[27px] leading-tight text-[var(--color-ink)]">
-            Your account
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            An account is free and optional. The Bible, reading plans, saved
-            verses and giving all work without one.
-          </p>
-        </div>
-
-        <ul className="mb-8 space-y-3">
-          <Benefit icon={Users} title="Volunteers">
-            Sign in to see opportunities and sign up for shifts.
-          </Benefit>
-          <Benefit icon={Heart} title="Want to serve with us?">
-            Apply in a minute. We will send you a link if you are approved.
-          </Benefit>
-          <Benefit icon={Bookmark} title="Just reading?">
-            Your verses, notes and plan are kept on this device.
-          </Benefit>
-        </ul>
-
-        <div className="space-y-3">
-          <Link
-            href="/sign-in"
-            className="block rounded-xl bg-[var(--color-gold)] p-3.5 text-center text-sm font-semibold text-white shadow-sm"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-center text-sm font-semibold text-[var(--color-ink)]"
-          >
-            Create an account
-          </Link>
-          <Link
-            href="/volunteer-apply"
-            className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-center text-sm font-semibold text-[var(--color-ink)]"
-          >
-            Apply to volunteer
-          </Link>
-        </div>
-        <Link
-          href="/privacy"
-          className="mt-3 flex min-h-11 items-center justify-center text-sm font-semibold text-[var(--color-gold-dark)]"
-        >
-          Privacy
-        </Link>
-      </div>
-    );
-  }
+  // The app sends anyone signed out to the sign-in page.
+  if (!userId) return null;
 
   // ---------------------------------------------------------------- member
   const joined = createdAt
@@ -296,28 +238,6 @@ export default function ProfilePage() {
 }
 
 // ---------------------------------------------------------------- pieces
-
-function Benefit({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: React.ElementType;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="flex gap-3">
-      <Icon size={18} color="var(--color-gold)" className="mt-0.5 shrink-0" />
-      <div>
-        <p className="text-sm font-semibold text-[var(--color-ink)]">{title}</p>
-        <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          {children}
-        </p>
-      </div>
-    </li>
-  );
-}
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -68,7 +68,7 @@ export default function SignUpPage() {
       return;
     }
 
-    router.push("/profile");
+    router.replace("/today");
     router.refresh();
   }
 
@@ -100,7 +100,7 @@ export default function SignUpPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Free and optional. You can keep reading without one."
+      subtitle="Free. You need an account to use the app."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">
@@ -109,12 +109,6 @@ export default function SignUpPage() {
               Sign in
             </Link>
           </p>
-          <Link
-            href="/today"
-            className="block text-center text-sm font-medium text-[var(--color-ink-muted)] underline"
-          >
-            Back to the app
-          </Link>
         </div>
       }
     >

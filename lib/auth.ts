@@ -28,7 +28,7 @@ export async function signUp(name: string, email: string, password: string) {
     email,
     password,
     options: {
-      emailRedirectTo: authRedirectUrl("/profile"),
+      emailRedirectTo: authRedirectUrl("/today"),
       data: { display_name: name },
     },
   });

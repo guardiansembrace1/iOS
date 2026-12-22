@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * A value kept on this device, for readers who have no account.
+ * A value kept on this device, such as saved verses and notes.
  *
  * Components read it with `useValue`, which re-renders them on every change,
  * including changes made in another tab. If storage is blocked (private

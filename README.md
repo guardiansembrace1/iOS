@@ -1,6 +1,6 @@
 # Guardian's Embrace app
 
-A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Readers don't need an account, but anyone can make one. Volunteers and admins get extra tabs once they sign in.
+A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Everyone signs in first, with a free account. Volunteers and admins get extra screens.
 
 It's a website built with Next.js, wrapped as an iPhone app with Capacitor. Accounts and shared data live in Supabase.
 

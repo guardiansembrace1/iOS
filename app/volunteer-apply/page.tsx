@@ -80,7 +80,7 @@ export default function VolunteerApplyPage() {
     <div className="p-5 pb-10">
       <PageHeader
         title="Volunteer with us"
-        subtitle="Tell us a bit about yourself. No account needed."
+        subtitle="Tell us a bit about yourself."
         back={{ href: "/mission", label: "Mission" }}
       />
 
