@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Bookmark, Share2 } from "lucide-react";
+import DevotionalCard from "@/components/today/DevotionalCard";
 import PlanCard from "@/components/today/PlanCard";
 import { useSavedVerses } from "@/lib/saved-verses";
 import { shareVerse } from "@/lib/share";
@@ -88,6 +89,7 @@ function Today({ inBrowser }: { inBrowser: boolean }) {
         )}
       </div>
 
+      <DevotionalCard />
       <PlanCard />
     </div>
   );
