@@ -32,7 +32,7 @@ The sign-up, confirmation, password reset and volunteer invite emails all go thr
 
 ## Spending
 
-- Set a monthly limit in the Claude Console. Ask uses Claude Opus 5.5, which costs about $4 per million words in and $20 per million out. A normal question costs well under a cent.
+- Set a monthly limit in the Claude Console. Ask uses Claude Haiku 5.5, which costs $0.10 per million tokens in and $0.50 out. A question costs about a tenth of a cent.
 
 ## Words that need approval
 

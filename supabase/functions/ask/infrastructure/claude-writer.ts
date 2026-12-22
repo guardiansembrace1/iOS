@@ -2,7 +2,10 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import type { AnswerWriter, Draft } from "../application/ports.ts";
 import { buildPrompt, SYSTEM_PROMPT } from "./prompt.ts";
 
-const MODEL = "claude-opus-5-5";
+// Haiku at low effort: the cheapest Claude that answers well from given text.
+// About $0.10 per million tokens in and $0.50 out, so a question costs a
+// fraction of a cent.
+const MODEL = "claude-haiku-5-5";
 
 const DRAFT_SCHEMA = {
   type: "object",
@@ -29,19 +32,19 @@ export function createClaudeWriter(getApiKey: () => string): AnswerWriter {
   return {
     async write({ question, passageRef, passages }) {
       const client = new Anthropic({ apiKey: getApiKey(), timeout: 50_000, maxRetries: 1 });
-      const message = await client.beta.messages.create({
+      const message = await client.messages.create({
         model: MODEL,
-        max_tokens: 16_000,
+        // Answers are a few sentences. This leaves room for thinking and caps
+        // the cost of any one question.
+        max_tokens: 4_000,
         system: SYSTEM_PROMPT,
         messages: [{ role: "user", content: buildPrompt(question, passageRef, passages) }],
         output_config: {
-          // Short answers from supplied text: low effort keeps the wait short.
+          // Low effort: less thinking, so fewer tokens and a shorter wait.
+          // Thinking stays adaptive and is skipped on easy questions.
           effort: "low",
           format: { type: "json_schema", schema: DRAFT_SCHEMA },
         },
-        // If a safety classifier declines, retry on Anthropic's default fallback.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
       });
 
       if (message.stop_reason === "refusal") return { status: "not_in_passages" };
