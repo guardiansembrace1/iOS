@@ -31,7 +31,7 @@ const writer = Deno.env.get("ANTHROPIC_API_KEY")
   : createOpenAIWriter(() => requireEnv("OPEN_AI_API_KEY"));
 
 const ask = createAskQuestion({
-  rateLimiter: createRateLimiter(supabase, key),
+  rateLimiter: createRateLimiter(supabase),
   library: createLibrary(supabase, embed),
   writer,
 });

@@ -10,15 +10,16 @@ const KJV = { id: "p1", slug: "protestant-kjv", name: "King James Version" };
 const OTHER = { id: "p2", slug: "other", name: "Other Pool" };
 const JOHN = { ref: "John 3:16-19", text: "16 For God so loved the world", pool: KJV };
 const PSALM = { ref: "Psalm 23:1-3", text: "1 The LORD is my shepherd", pool: KJV };
-const CALLER = { userId: null, ip: "203.0.113.7" };
+const CALLER = { userId: "user-1", ip: "203.0.113.7" };
 
-function setUp({ found = [], chapters = [], draft, allowed = true, pools = [KJV] } = {}) {
-  const calls = { consume: 0, search: 0, chapters: [], write: [] };
+function setUp({ found = [], chapters = [], draft, quota = { allowed: true }, pools = [KJV] } = {}) {
+  const calls = { consume: 0, search: 0, chapters: [], write: [], counted: [] };
   const ask = createAskQuestion({
     rateLimiter: {
-      consume: async () => {
+      consume: async (userId, passageRef) => {
         calls.consume++;
-        return { allowed, retryAfterSeconds: 90 };
+        calls.counted.push([userId, passageRef]);
+        return quota;
       },
     },
     library: {
@@ -39,8 +40,8 @@ function setUp({ found = [], chapters = [], draft, allowed = true, pools = [KJV]
       },
     },
   });
-  const run = (question, extra = {}) =>
-    ask({ question, passageRef: null, poolSlugs: ["protestant-kjv"], ...extra }, CALLER);
+  const run = (question, extra = {}, caller = CALLER) =>
+    ask({ question, passageRef: null, poolSlugs: ["protestant-kjv"], ...extra }, caller);
   return { calls, run };
 }
 
@@ -101,7 +102,7 @@ test("crisis gets 988 before limits, search or the AI", async () => {
     assert.match(result.answer, /988/);
     assert.match(result.answer, /emergency services/);
   }
-  assert.deepEqual(calls, { consume: 0, search: 0, chapters: [], write: [] });
+  assert.deepEqual(calls, { consume: 0, search: 0, chapters: [], write: [], counted: [] });
 });
 
 test("crisis noticed only by the AI gets the same message", async () => {
@@ -111,11 +112,33 @@ test("crisis noticed only by the AI gets the same message", async () => {
   assert.match(result.answer, /988/);
 });
 
-test("over the rate limit: an error with a retry time, and nothing is spent", async () => {
-  const { run, calls } = setUp({ allowed: false });
-  await assert.rejects(run("Who was Moses?"), { code: "rate_limited", retryAfterSeconds: 90 });
+test("out of questions for the day: says so, and nothing is spent", async () => {
+  const { run, calls } = setUp({ quota: { allowed: false, limit: "day", retryAfterSeconds: 90 } });
+  await assert.rejects(run("Who was Moses?"), {
+    code: "rate_limited",
+    retryAfterSeconds: 90,
+    message: /15 questions for today/,
+  });
   assert.equal(calls.search, 0);
   assert.equal(calls.write.length, 0);
+});
+
+test("out of questions for one passage: points to the chapter", async () => {
+  const { run, calls } = setUp({ quota: { allowed: false, limit: "passage", retryAfterSeconds: 90 } });
+  await assert.rejects(run("What does this mean?", { passageRef: "John 3:16" }), {
+    code: "rate_limited",
+    message: /3 questions about this passage/,
+  });
+  assert.deepEqual(calls.counted, [["user-1", "John 3:16"]]);
+  assert.equal(calls.write.length, 0);
+});
+
+test("asking needs an account, but crisis help never does", async () => {
+  const { run, calls } = setUp({ found: [PSALM], draft: { status: "answered", text: "x [1]" } });
+  const guest = { userId: null, ip: "203.0.113.7" };
+  await assert.rejects(run("Who was Moses?", {}, guest), { code: "sign_in_required" });
+  assert.equal(calls.consume, 0);
+  assert.equal((await run("I want to kill myself", {}, guest)).crisis, true);
 });
 
 test("rejects questions that are too long and pools that do not exist", async () => {

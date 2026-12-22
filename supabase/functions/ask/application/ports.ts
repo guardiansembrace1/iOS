@@ -2,9 +2,14 @@
 import type { Passage, Pool } from "../domain/types.ts";
 
 export interface RateLimiter {
-  /** Counts one request by this caller. */
-  consume(caller: Caller): Promise<{ allowed: boolean; retryAfterSeconds: number }>;
+  /** Counts one question by this person, about this passage if there is one. */
+  consume(userId: string, passageRef: string | null): Promise<Quota>;
 }
+
+export type Quota =
+  | { allowed: true }
+  /** Which limit was reached, and the seconds until the day's questions come back. */
+  | { allowed: false; limit: "day" | "passage"; retryAfterSeconds: number };
 
 export interface Caller {
   userId: string | null;

@@ -2,6 +2,7 @@ import { crisisAnswer, notFoundAnswer } from "../domain/answers.ts";
 import { resolveCitations } from "../domain/citations.ts";
 import { suggestsCrisis } from "../domain/crisis.ts";
 import { AskError } from "../domain/errors.ts";
+import { DAILY_QUESTIONS, QUESTIONS_PER_PASSAGE } from "../domain/limits.ts";
 import { chapterRefsIn } from "../domain/references.ts";
 import type { Answer, Passage, Question } from "../domain/types.ts";
 import type { AnswerWriter, Caller, PassageLibrary, RateLimiter } from "./ports.ts";
@@ -19,12 +20,16 @@ export type AskQuestion = (question: Question, caller: Caller) => Promise<Answer
 /**
  * Answers from the selected pools or not at all.
  *
- * The order matters. Crisis comes first so that nobody in danger is told their
- * question is too long or that they have asked too often.
+ * The order matters. Crisis comes first so that nobody in danger is told to
+ * sign in, that their question is too long or that they have asked too often.
  */
 export function createAskQuestion({ rateLimiter, library, writer }: AskDependencies): AskQuestion {
   return async ({ question, passageRef, poolSlugs }, caller) => {
     if (suggestsCrisis(question)) return crisisAnswer();
+
+    if (!caller.userId) {
+      throw new AskError("sign_in_required", "Please sign in to ask a question.");
+    }
 
     if (question.length > MAX_QUESTION_LENGTH) {
       throw new AskError(
@@ -33,11 +38,13 @@ export function createAskQuestion({ rateLimiter, library, writer }: AskDependenc
       );
     }
 
-    const quota = await rateLimiter.consume(caller);
+    const quota = await rateLimiter.consume(caller.userId, passageRef);
     if (!quota.allowed) {
       throw new AskError(
         "rate_limited",
-        "You've asked a lot of questions in a short time. Please try again later.",
+        quota.limit === "passage"
+          ? `You've asked ${QUESTIONS_PER_PASSAGE} questions about this passage today. Open the chapter to read more, or ask about another verse.`
+          : `You've used your ${DAILY_QUESTIONS} questions for today. They come back at midnight.`,
         quota.retryAfterSeconds
       );
     }

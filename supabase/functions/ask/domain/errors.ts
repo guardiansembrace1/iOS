@@ -1,5 +1,6 @@
 export type AskErrorCode =
   | "invalid_request"
+  | "sign_in_required"
   | "question_too_long"
   | "unknown_pool"
   | "rate_limited"

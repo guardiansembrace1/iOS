@@ -5,6 +5,7 @@ import type { Question } from "../domain/types.ts";
 
 const STATUS: Record<AskErrorCode, number> = {
   invalid_request: 400,
+  sign_in_required: 401,
   question_too_long: 400,
   unknown_pool: 400,
   rate_limited: 429,

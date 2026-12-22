@@ -45,7 +45,7 @@ Write an ingestion script like `scripts/ingest-kjv.mjs` with its own chunking, a
 
 ## Limits
 
-Questions are limited to 500 characters, 30 an hour for a signed-in user and 60 an hour for each IP address when signed out. IP addresses are stored only as keyed hashes, and the database does not store questions. Set a monthly spend limit with the AI company as well.
+Ask needs a signed-in account. Each person gets 15 questions a day, and at most 3 about one verse or passage (the `passage_ref` the app sends). The day starts at midnight New York time; change `TIME_ZONE` in `infrastructure/supabase-rate-limiter.ts` to move it. The numbers are in `domain/limits.ts`. Questions are limited to 500 characters, and the database does not store them. Set a monthly spend limit with the AI company as well.
 
 ## Tests
 
