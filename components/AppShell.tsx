@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Book, Heart, Home, ShieldCheck, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
+import ReminderSync from "@/components/devotional/ReminderSync";
 import { useSession } from "@/lib/useSession";
 
 const TABS = [
@@ -49,6 +50,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col h-screen md:h-[calc(100vh-3rem)] max-w-md mx-auto bg-[var(--color-bg)] md:rounded-[2rem] md:shadow-2xl overflow-hidden">
       <Header />
+      {signedIn && <ReminderSync />}
       <main className="flex-1 overflow-y-auto" aria-busy={!showPage}>
         {showPage ? children : null}
       </main>
