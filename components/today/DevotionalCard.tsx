@@ -48,7 +48,11 @@ export default function DevotionalCard() {
           {title?.key === key ? title.text : " "}
         </p>
         <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-          {next ? `Next verse at ${next.label.toLowerCase()}` : "That's all five verses for today"}
+          {progress.plan.kind === "study"
+            ? "Today's study"
+            : next
+              ? `Next verse at ${next.label.toLowerCase()}`
+              : "That's all five verses for today"}
         </p>
       </div>
       <ChevronRight size={20} className="shrink-0 text-[var(--color-ink-muted)]" aria-hidden />

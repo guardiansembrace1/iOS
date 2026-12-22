@@ -45,7 +45,10 @@ function DevotionalFromAddress() {
   if (!plan) {
     return (
       <div className="p-5">
-        <PageHeader title="Daily devotional" back={{ href: "/today", label: "Today" }} />
+        <PageHeader
+          title="Daily devotional"
+          back={{ href: "/today", label: "Today" }}
+        />
         <section className={`${card} text-center`}>
           <p className="mb-4 text-sm text-[var(--color-ink-muted)]">
             Choose a devotional to begin.
@@ -101,34 +104,56 @@ function Devotional({ plan, day, isToday, highlightVerse }: DevotionalProps) {
   useEffect(() => {
     if (!lesson || !highlightVerse) return;
     const verse = lesson.verses[highlightVerse - 1];
-    if (verse) document.getElementById(`verse-${verse.ref}`)?.scrollIntoView({ block: "center" });
+    if (verse)
+      document
+        .getElementById(`verse-${verse.ref}`)
+        ?.scrollIntoView({ block: "center" });
   }, [lesson, highlightVerse]);
 
-  const goTo = (target: number) => router.replace(`/devotional?plan=${plan.id}&day=${target}`);
-  const section = (heading: string) => lesson?.sections.find((s) => s.heading === heading);
+  const goTo = (target: number) =>
+    router.replace(`/devotional?plan=${plan.id}&day=${target}`);
+  const section = (heading: string) =>
+    lesson?.sections.find((s) => s.heading === heading);
   const following = progress?.plan.id === plan.id;
 
   return (
     <div className="p-5 pb-10">
       <PageHeader
         title={plan.title}
-        subtitle={isToday ? `Day ${day} of ${plan.days} · Today` : `Day ${day} of ${plan.days}`}
+        subtitle={
+          isToday
+            ? `Day ${day} of ${plan.days} · Today`
+            : `Day ${day} of ${plan.days}`
+        }
         back={{ href: "/today", label: "Today" }}
       />
 
       <nav className="mb-5 flex justify-between gap-2" aria-label="Days">
-        <button type="button" onClick={() => goTo(day - 1)} disabled={day <= 1} className={`${chip} disabled:opacity-40`}>
+        <button
+          type="button"
+          onClick={() => goTo(day - 1)}
+          disabled={day <= 1}
+          className={`${chip} disabled:opacity-40`}
+        >
           <ChevronLeft size={14} aria-hidden /> Day {Math.max(day - 1, 1)}
         </button>
-        <button type="button" onClick={() => goTo(day + 1)} disabled={day >= plan.days} className={`${chip} disabled:opacity-40`}>
-          Day {Math.min(day + 1, plan.days)} <ChevronRight size={14} aria-hidden />
+        <button
+          type="button"
+          onClick={() => goTo(day + 1)}
+          disabled={day >= plan.days}
+          className={`${chip} disabled:opacity-40`}
+        >
+          Day {Math.min(day + 1, plan.days)}{" "}
+          <ChevronRight size={14} aria-hidden />
         </button>
       </nav>
 
       {!following && (
         <section className={`${card} mb-5`}>
           <p className="mb-3 text-sm text-[var(--color-ink)]">
-            Follow this devotional to get today&apos;s lesson each morning and five verses through the day.
+            {plan.kind === "devotional"
+              ? "Follow this devotional to get today's lesson each morning and five verses through the day."
+              : "Follow this study to get a new study each day, with the chapters to read."}
           </p>
           <button
             type="button"
@@ -162,83 +187,110 @@ function Devotional({ plan, day, isToday, highlightVerse }: DevotionalProps) {
         <article>
           {lesson.weekTheme && (
             <p className={`${eyebrow} mb-1`}>
-              Week {lesson.week} · {lesson.weekTheme}
+              {lesson.week ? `Week ${lesson.week} · ` : ""}
+              {lesson.weekTheme}
             </p>
           )}
           <h2 className="mb-3 font-[family-name:var(--font-heading)] text-[26px] leading-tight text-[var(--color-ink)]">
             {lesson.title}
           </h2>
           {lesson.theme && (
-            <p className="mb-6 text-[15px] italic leading-relaxed text-[var(--color-ink-muted)]">{lesson.theme}</p>
+            <p className="mb-6 text-[15px] italic leading-relaxed text-[var(--color-ink-muted)]">
+              {lesson.theme}
+            </p>
           )}
 
-          {section("Opening prayer") && <LessonSection {...section("Opening prayer")!} />}
+          {section("Opening prayer") && (
+            <LessonSection {...section("Opening prayer")!} />
+          )}
 
-          <section className="mb-6">
-            <h2 className="mb-2 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
-              Today&apos;s reading
-            </h2>
-            <ul className="space-y-2">
-              {lesson.readings.map((reading) => (
-                <li key={reading.ref}>
-                  <Link
-                    href={`/bible?ref=${encodeURIComponent(readerRefFor(reading.ref))}`}
-                    className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5"
-                  >
-                    <span className="font-semibold text-[var(--color-gold-dark)]">{reading.ref}</span>
-                    {reading.note && (
-                      <span className="mt-0.5 block text-sm text-[var(--color-ink-muted)]">{reading.note}</span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {lesson.readings.length > 0 && (
+            <section className="mb-6">
+              <h2 className="mb-2 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
+                {plan.kind === "study" ? "Read first" : "Today's reading"}
+              </h2>
+              <ul className="space-y-2">
+                {lesson.readings.map((reading) => (
+                  <li key={reading.ref}>
+                    <Link
+                      href={`/bible?ref=${encodeURIComponent(readerRefFor(reading.ref))}`}
+                      className="block rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3.5"
+                    >
+                      <span className="font-semibold text-[var(--color-gold-dark)]">
+                        {reading.ref}
+                      </span>
+                      {reading.note && (
+                        <span className="mt-0.5 block text-sm text-[var(--color-ink-muted)]">
+                          {reading.note}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          {section("Reflection and teaching") && <LessonSection {...section("Reflection and teaching")!} />}
+          {section("Reflection and teaching") && (
+            <LessonSection {...section("Reflection and teaching")!} />
+          )}
 
-          <section className="mb-6">
-            <h2 className="mb-1 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
-              Verses through the day
-            </h2>
-            <p className="mb-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              Read each verse when it arrives. If something is unclear, you can ask up to 3
-              questions about it, or open the chapter.
-            </p>
-            {following && isToday && <ReminderToggle />}
-            <ul className="space-y-3">
-              {lesson.verses.map((verse, i) => (
-                <VerseCard
-                  key={`${verse.ref}-${i}`}
-                  verse={verse}
-                  time={VERSE_TIMES[i]?.label ?? null}
-                  highlighted={highlightVerse === i + 1}
-                  onAsk={setAskRef}
-                />
-              ))}
-            </ul>
-          </section>
+          {lesson.verses.length > 0 && (
+            <section className="mb-6">
+              <h2 className="mb-1 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
+                Verses through the day
+              </h2>
+              <p className="mb-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Read each verse when it arrives. If something is unclear, you
+                can ask up to 3 questions about it, or open the chapter.
+              </p>
+              {following && isToday && <ReminderToggle />}
+              <ul className="space-y-3">
+                {lesson.verses.map((verse, i) => (
+                  <VerseCard
+                    key={`${verse.ref}-${i}`}
+                    verse={verse}
+                    time={VERSE_TIMES[i]?.label ?? null}
+                    highlighted={highlightVerse === i + 1}
+                    onAsk={setAskRef}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
 
           {lesson.sections
-            .filter((s) => !["Opening prayer", "Reflection and teaching"].includes(s.heading))
+            .filter(
+              (s) =>
+                !["Opening prayer", "Reflection and teaching"].includes(
+                  s.heading,
+                ),
+            )
             .map((s) => (
               <LessonSection key={s.heading} {...s} />
             ))}
 
           {isToday && (
             <p className="flex items-center gap-2 text-sm text-[var(--color-ink-muted)]">
-              <BellRing size={16} aria-hidden /> Tomorrow brings day {Math.min(day + 1, plan.days)}.
+              <BellRing size={16} aria-hidden /> Tomorrow brings day{" "}
+              {Math.min(day + 1, plan.days)}.
             </p>
           )}
         </article>
       )}
 
-      <BottomSheet open={askRef !== null} title="Ask" onClose={() => setAskRef(null)}>
+      <BottomSheet
+        open={askRef !== null}
+        title="Ask"
+        onClose={() => setAskRef(null)}
+      >
         <AskPanel
           key={askRef ?? ""}
           passageRef={askRef}
           onClearPassage={() => setAskRef(null)}
-          onOpenReference={(ref) => router.push(`/bible?ref=${encodeURIComponent(ref)}`)}
+          onOpenReference={(ref) =>
+            router.push(`/bible?ref=${encodeURIComponent(ref)}`)
+          }
           suggestions={SUGGESTIONS}
         />
       </BottomSheet>

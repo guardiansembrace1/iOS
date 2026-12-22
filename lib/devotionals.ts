@@ -1,12 +1,14 @@
 import { parseReference, referenceFor } from "./bible.ts";
 
 /**
- * The ministry's daily devotionals. The lessons are built from the ministry's
+ * The ministry's daily devotionals and year-long studies. The lessons are built from the ministry's
  * documents by scripts/devotionals/build.mjs into public/devotionals/.
  */
 
 export interface DevotionalPlan {
   id: string;
+  /** Devotionals have five verses a day; studies are one longer study a day. */
+  kind: "devotional" | "study";
   title: string;
   description: string;
   days: number;
@@ -15,6 +17,7 @@ export interface DevotionalPlan {
 export const DEVOTIONALS: DevotionalPlan[] = [
   {
     id: "emotional-intelligence",
+    kind: "devotional",
     title: "Emotional Intelligence",
     description:
       "Through Ecclesiastes, a chapter a week, rebuilding biblical emotional intelligence after hard seasons.",
@@ -22,9 +25,25 @@ export const DEVOTIONALS: DevotionalPlan[] = [
   },
   {
     id: "guarding-your-spirit",
+    kind: "devotional",
     title: "Guarding Your Spirit in a Hostile World",
     description: "A Psalm and a Proverb each day, for standing firm with a guarded heart.",
     days: 146,
+  },
+  {
+    id: "financial-stewardship",
+    kind: "study",
+    title: "Financial Stewardship",
+    description:
+      "A study a day through the Old Testament on acquiring, sustaining and passing on wealth God's way.",
+    days: 194,
+  },
+  {
+    id: "leadership",
+    kind: "study",
+    title: "Leadership",
+    description: "A study a day from Genesis to Jude on leading with God's authority, humility and wisdom.",
+    days: 177,
   },
 ];
 

@@ -8,9 +8,11 @@ export default function LessonSection({
 }) {
   return (
     <section className="mb-6">
-      <h2 className="mb-2 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
-        {heading}
-      </h2>
+      {heading && (
+        <h2 className="mb-2 font-[family-name:var(--font-heading)] text-xl text-[var(--color-ink)]">
+          {heading}
+        </h2>
+      )}
       <div className="space-y-3 text-[15px] leading-relaxed text-[var(--color-ink)]">
         {paragraphs.map((paragraph, i) => (
           <p key={i}>{paragraph}</p>

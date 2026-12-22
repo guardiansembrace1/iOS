@@ -31,7 +31,8 @@ export default function PlansPage() {
         subtitle="Go at your own pace. Your place is kept on this device."
         back={{ href: "/today", label: "Today" }}
       />
-      <Devotionals />
+      <Devotionals kind="devotional" heading="Daily devotionals" />
+      <Devotionals kind="study" heading="Year-long studies" />
       <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
         Bible reading plans
       </h2>
@@ -89,8 +90,8 @@ export default function PlansPage() {
   );
 }
 
-/** The ministry's daily devotionals, one followed at a time. */
-function Devotionals() {
+/** The ministry's devotionals or studies. One of all of them is followed at a time. */
+function Devotionals({ kind, heading }: { kind: "devotional" | "study"; heading: string }) {
   const router = useRouter();
   const { progress, start } = useDevotional();
 
@@ -103,10 +104,10 @@ function Devotionals() {
   return (
     <section className="mb-7">
       <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-        Daily devotionals
+        {heading}
       </h2>
       <ul className="space-y-3">
-        {DEVOTIONALS.map((plan) => {
+        {DEVOTIONALS.filter((plan) => plan.kind === kind).map((plan) => {
           const following = progress?.plan.id === plan.id;
           return (
             <li
