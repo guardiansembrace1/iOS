@@ -1,6 +1,6 @@
 # Guardian's Embrace app
 
-A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Readers don't need an account. Only volunteers and staff sign in.
+A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Readers don't need an account, but anyone can make one. Volunteers and admins get extra tabs once they sign in.
 
 It's a website built with Next.js, wrapped as an iPhone app with Capacitor. Accounts and shared data live in Supabase.
 
@@ -151,7 +151,8 @@ Then press Run in Xcode. Do the build and sync again after every code change, or
 | What you see | What's usually wrong |
 |---|---|
 | "relation ... does not exist" | A migration hasn't been run. Run the missing ones in order. |
-| "Sign-in is only for volunteers" | The account has no role yet. Add the person in Manage, or follow step 2 above for the first super admin. |
+| No confirmation email arrives | Supabase's own email only sends a few an hour. Set up Resend as the email sender, see [docs/release.md](docs/release.md). |
+| A volunteer can't see Serve | Their account has the plain user role. Make them a volunteer in Manage. |
 | Serve shows an error | The opportunities migration hasn't been run |
 | An application or invite won't send | The two volunteer functions haven't been deployed |
 | No emails arrive | One of the email secrets is missing, or the domain isn't verified in Resend |
