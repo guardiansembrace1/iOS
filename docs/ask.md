@@ -10,7 +10,7 @@ Ask answers questions only from the text pools a reader has selected, and cites 
 | Tables and search | `supabase/migrations/` |
 | Loading the KJV | `scripts/ingest-kjv.mjs`, `scripts/ingest/` |
 
-Inside `ask`, `domain/` holds the rules, `application/` the use case and the ports it needs, `infrastructure/` the Supabase and OpenAI adapters, and `http/` the request handling. `index.ts` connects them. Dependencies point inwards: `domain/` and `application/` import nothing from the other two.
+Inside `ask`, `domain/` holds the rules, `application/` the use case and the ports it needs, `infrastructure/` the Supabase, Claude and OpenAI adapters, and `http/` the request handling. `index.ts` connects them. Dependencies point inwards: `domain/` and `application/` import nothing from the other two.
 
 ## Settings
 
@@ -18,7 +18,8 @@ Inside `ask`, `domain/` holds the rules, `application/` the use case and the por
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` | Already used by the app. Safe to ship. |
 | `NEXT_PUBLIC_ASK_ENABLED` | `.env.local` | Set to `true` once the function is deployed and works. Until then Ask shows "Coming soon" and sends nothing. |
-| `OPEN_AI_API_KEY` | Supabase Edge Function secret | Never put it in `.env.local` or any `NEXT_PUBLIC_` name. |
+| `ANTHROPIC_API_KEY` | Supabase Edge Function secret | Ask uses Claude (`claude-opus-5-5`) when this is set. Never put it in `.env.local` or any `NEXT_PUBLIC_` name. |
+| `OPEN_AI_API_KEY` | Supabase Edge Function secret | Used only when there is no Claude key. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `.env.ingest`, on the machine that runs ingestion | Full database access. Git ignores the file. Supabase gives its functions these values itself. |
 
 ## Setting it up
@@ -29,7 +30,7 @@ supabase db push                      # tables, search, rate limits
 supabase functions deploy ask embed
 ```
 
-Add `OPEN_AI_API_KEY` in the Supabase dashboard under Edge Functions, Secrets. Then load the KJV, which needs Node 22.18 or later:
+Add `ANTHROPIC_API_KEY` (or `OPEN_AI_API_KEY`) in the Supabase dashboard under Edge Functions, Secrets. Then load the KJV, which needs Node 22.18 or later:
 
 ```bash
 npm run build:bible
@@ -44,7 +45,7 @@ Write an ingestion script like `scripts/ingest-kjv.mjs` with its own chunking, a
 
 ## Limits
 
-Questions are limited to 500 characters, 30 an hour for a signed-in user and 60 an hour for each IP address when signed out. IP addresses are stored only as keyed hashes, and the database does not store questions. Set a monthly spend limit in the OpenAI dashboard as well.
+Questions are limited to 500 characters, 30 an hour for a signed-in user and 60 an hour for each IP address when signed out. IP addresses are stored only as keyed hashes, and the database does not store questions. Set a monthly spend limit with the AI company as well.
 
 ## Tests
 

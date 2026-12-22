@@ -15,8 +15,8 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Asking a question",
     body: [
-      "When you use Ask, your question goes to our server and then to OpenAI, an outside company that writes the answer. Please don't include private details.",
-      "We don't keep your question. OpenAI may keep it for up to 30 days to check for misuse.",
+      "When you use Ask, your question goes to our server and then to an outside AI company that writes the answer: Anthropic, which makes Claude, or OpenAI. Please don't include private details.",
+      "We don't keep your question. The AI company may keep it for a short time to check for misuse, as its own terms allow.",
       "To stop misuse, we count how many questions come from each account or internet address. The address is scrambled before it is stored.",
     ],
   },
@@ -36,7 +36,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Who helps us run the app",
     body: [
-      "Supabase stores our data, OpenAI writes the answers in Ask, and Resend delivers our emails. We don't sell your information to anyone.",
+      "Supabase stores our data, Anthropic or OpenAI writes the answers in Ask, and Resend delivers our emails. We don't sell your information to anyone.",
     ],
   },
   {

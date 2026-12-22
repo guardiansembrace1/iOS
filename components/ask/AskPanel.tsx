@@ -118,7 +118,7 @@ export default function AskPanel({
         <p>
           Answers are written by AI from the King James Version and can be wrong. They are not
           pastoral or doctrinal authority, so check the passages and talk with your pastor. Your
-          question is sent to OpenAI, an outside company. Please leave out private details.
+          question is sent to an outside AI company. Please leave out private details.
         </p>
         <p>
           In crisis, or thinking about harming yourself?{" "}
