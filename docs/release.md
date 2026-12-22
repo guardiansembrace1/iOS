@@ -1,0 +1,31 @@
+# Release checklist
+
+Things to do before the app goes to the App Store. The code side is done. These are the settings and approvals only a person can do.
+
+## Supabase
+
+- Add `ANTHROPIC_API_KEY` under Edge Functions, Secrets. Ask then uses Claude. Never put the key in `.env.local` or in a `NEXT_PUBLIC_` name.
+- Turn off "Allow new users to sign up" under Authentication, Sign In / Providers. Volunteers are invited, so nobody needs to sign up.
+- Turn on leaked password protection under Authentication, Passwords.
+- Keep one or two super admins, not more. Change the others to admin in Profile, Manage.
+- For volunteer emails, add `RESEND_API_KEY`, `EMAIL_FROM` and `VOLUNTEER_NOTIFY_EMAIL` as secrets.
+- When the web app has a real address, add `APP_URL`, and add `<APP_URL>/reset-password` to the allowed redirect URLs under Authentication, URL Configuration.
+
+## Spending
+
+- Set a monthly limit in the Claude Console. Ask uses Claude Opus 5.5, which costs about $4 per million words in and $20 per million out. A normal question costs well under a cent.
+
+## Words that need approval
+
+- The privacy page (`app/privacy/page.tsx`) is a draft. Have the ministry read it, then put it on the website too. Apple asks for a privacy link.
+- The "What we believe" text (`app/mission/beliefs/page.tsx`) must be swapped for the ministry's approved wording.
+
+## Building the app
+
+- Build with `NEXT_PUBLIC_ASK_ENABLED=true` so the Ask tab shows.
+- Then `npm run build`, `npx cap sync ios`, and open Xcode on a Mac. TestFlight first, then App Store review.
+
+## Before you press release
+
+- Ask a few real questions on a phone.
+- Invite a test volunteer, let them sign in, sign up for a shift, and delete their account.

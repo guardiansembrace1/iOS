@@ -124,6 +124,8 @@ A few things were made by hand in the Supabase dashboard and aren't in this repo
 
 Ask has its own setup. See [docs/ask.md](docs/ask.md).
 
+Before release, go through [docs/release.md](docs/release.md).
+
 ## Building the iPhone app
 
 This part needs a Mac with Xcode, and an Apple Developer account to put it on the App Store. Copy `.env.local` to the Mac first, because it isn't in GitHub.
