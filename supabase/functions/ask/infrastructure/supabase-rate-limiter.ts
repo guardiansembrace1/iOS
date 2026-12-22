@@ -16,9 +16,14 @@ export function createRateLimiter(client: SupabaseClient): RateLimiter {
           p_verse_limit: QUESTIONS_PER_PASSAGE,
           p_time_zone: TIME_ZONE,
         })
-        .single<{ allowed: boolean; limit_reached: "day" | "verse" | null; retry_after_seconds: number }>();
+        .single<{
+          allowed: boolean;
+          limit_reached: "day" | "verse" | null;
+          retry_after_seconds: number;
+          questions_left: number;
+        }>();
       if (error) throw new Error(`consume_ask_questions: ${error.message}`);
-      if (data.allowed) return { allowed: true };
+      if (data.allowed) return { allowed: true, questionsLeft: data.questions_left };
       return {
         allowed: false,
         limit: data.limit_reached === "verse" ? "passage" : "day",

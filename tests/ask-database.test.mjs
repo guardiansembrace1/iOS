@@ -5,7 +5,11 @@ import { before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 
-const MIGRATIONS = ["20261211000000_ask_pools.sql", "20261222020000_ask_daily_limits.sql"].map(
+const MIGRATIONS = [
+  "20261211000000_ask_pools.sql",
+  "20261222020000_ask_daily_limits.sql",
+  "20261222030000_ask_questions_left.sql",
+].map(
   (file) => new URL(`../supabase/migrations/${file}`, import.meta.url)
 );
 
@@ -105,6 +109,7 @@ test("each person gets the day's questions, then is told when they come back", a
     const results = [];
     for (let i = 0; i < 5; i++) results.push(await ask(USER(1), null));
     assert.deepEqual(results.map((r) => r.allowed), [true, true, true, false, false]);
+    assert.deepEqual(results.map((r) => r.questions_left), [2, 1, 0, 0, 0]);
     assert.equal(results[4].limit_reached, "day");
     // Seconds until midnight in New York, so at most a day.
     assert.ok(results[4].retry_after_seconds >= 1 && results[4].retry_after_seconds <= 25 * 3600);
@@ -120,7 +125,9 @@ test("one passage allows fewer questions, and a refused one costs nothing from t
       [true, null], [true, null], [false, "verse"],
     ]);
     // Same passage however it is typed.
-    assert.equal((await ask(USER(3), " john 3:16")).limit_reached, "verse");
+    const refused = await ask(USER(3), " john 3:16");
+    assert.equal(refused.limit_reached, "verse");
+    assert.equal(refused.questions_left, 1);
     // Two used from the day of 3, so one is left for another passage.
     assert.equal((await ask(USER(3), "Psalm 23")).allowed, true);
     assert.equal((await ask(USER(3), "Psalm 24")).limit_reached, "day");

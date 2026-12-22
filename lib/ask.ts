@@ -30,7 +30,13 @@ export interface AskAnswer {
   refused: boolean;
   /** True when `answer` points to crisis support instead. */
   crisis: boolean;
+  /** Questions left today, or null when this one was not counted. */
+  questions_left_today: number | null;
 }
+
+/** Matches the limits the function enforces. */
+export const DAILY_QUESTIONS = 15;
+export const QUESTIONS_PER_PASSAGE = 3;
 
 export interface AskRequest {
   question: string;

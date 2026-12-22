@@ -7,7 +7,8 @@ export interface RateLimiter {
 }
 
 export type Quota =
-  | { allowed: true }
+  /** Questions left today after this one. */
+  | { allowed: true; questionsLeft: number }
   /** Which limit was reached, and the seconds until the day's questions come back. */
   | { allowed: false; limit: "day" | "passage"; retryAfterSeconds: number };
 

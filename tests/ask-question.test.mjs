@@ -12,7 +12,7 @@ const JOHN = { ref: "John 3:16-19", text: "16 For God so loved the world", pool:
 const PSALM = { ref: "Psalm 23:1-3", text: "1 The LORD is my shepherd", pool: KJV };
 const CALLER = { userId: "user-1", ip: "203.0.113.7" };
 
-function setUp({ found = [], chapters = [], draft, quota = { allowed: true }, pools = [KJV] } = {}) {
+function setUp({ found = [], chapters = [], draft, quota = { allowed: true, questionsLeft: 14 }, pools = [KJV] } = {}) {
   const calls = { consume: 0, search: 0, chapters: [], write: [], counted: [] };
   const ask = createAskQuestion({
     rateLimiter: {
@@ -55,6 +55,7 @@ test("answers with citations taken from the passages", async () => {
     citations: [{ ref: "John 3:16-19", pool: "protestant-kjv", poolName: "King James Version" }],
     refused: false,
     crisis: false,
+    questionsLeft: 14,
   });
 });
 

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { BOOKS, parseReference } from "../lib/bible.ts";
 import { chunkChapter, verseGroups } from "../scripts/ingest/kjv-chunks.mjs";
-import { resolveCitations } from "../supabase/functions/ask/domain/citations.ts";
+import { endAtSentence, resolveCitations } from "../supabase/functions/ask/domain/citations.ts";
 import { suggestsCrisis } from "../supabase/functions/ask/domain/crisis.ts";
 import { chapterRefsIn } from "../supabase/functions/ask/domain/references.ts";
 
@@ -107,4 +107,11 @@ test("parseReference rejects places that do not exist", () => {
   for (const ref of ["Hezekiah 3:1", "John 22:1", "John", ""]) {
     assert.equal(parseReference(ref), null, ref);
   }
+});
+
+test("an answer that stops mid-sentence is cut back to its last full sentence", () => {
+  assert.equal(endAtSentence("Forgive others [1]. He tells them they should ask,"), "Forgive others [1].");
+  assert.equal(endAtSentence('He said "Fear not." Then he'), 'He said "Fear not."');
+  assert.equal(endAtSentence("A whole answer."), "A whole answer.");
+  assert.equal(endAtSentence("No full stop at all"), "No full stop at all");
 });

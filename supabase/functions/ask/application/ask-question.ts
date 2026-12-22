@@ -1,5 +1,5 @@
 import { crisisAnswer, notFoundAnswer } from "../domain/answers.ts";
-import { resolveCitations } from "../domain/citations.ts";
+import { endAtSentence, resolveCitations } from "../domain/citations.ts";
 import { suggestsCrisis } from "../domain/crisis.ts";
 import { AskError } from "../domain/errors.ts";
 import { DAILY_QUESTIONS, QUESTIONS_PER_PASSAGE } from "../domain/limits.ts";
@@ -49,6 +49,7 @@ export function createAskQuestion({ rateLimiter, library, writer }: AskDependenc
       );
     }
 
+    const questionsLeft = quota.questionsLeft;
     const pools = await library.findPools(poolSlugs);
     if (pools.length !== new Set(poolSlugs).size) {
       throw new AskError("unknown_pool", "One of the selected texts is not available.");
@@ -61,19 +62,19 @@ export function createAskQuestion({ rateLimiter, library, writer }: AskDependenc
       library.search(question, pools),
     ]);
     const passages = withoutRepeats([...named, ...found]);
-    if (passages.length === 0) return notFoundAnswer();
+    if (passages.length === 0) return { ...notFoundAnswer(), questionsLeft };
 
     const draft = await writer.write({ question, passageRef, passages });
-    if (draft.status === "crisis") return crisisAnswer();
-    if (draft.status === "not_in_passages") return notFoundAnswer();
+    if (draft.status === "crisis") return { ...crisisAnswer(), questionsLeft };
+    if (draft.status === "not_in_passages") return { ...notFoundAnswer(), questionsLeft };
 
-    const { text, citations } = resolveCitations(draft.text, passages, {
+    const { text, citations } = resolveCitations(endAtSentence(draft.text), passages, {
       namePools: pools.length > 1,
     });
     // An answer that cites nothing cannot be traced to a pool, so it is not given.
-    if (citations.length === 0) return notFoundAnswer();
+    if (citations.length === 0) return { ...notFoundAnswer(), questionsLeft };
 
-    return { answer: text, citations, refused: false, crisis: false };
+    return { answer: text, citations, refused: false, crisis: false, questionsLeft };
   };
 }
 
