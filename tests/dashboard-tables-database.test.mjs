@@ -8,6 +8,7 @@ const MIGRATIONS = [
   "20261211010000_rbac.sql",
   "20261211020000_volunteers.sql",
   "20261222000000_harden_dashboard_tables.sql",
+  "20261222010000_sign_up_names.sql",
 ].map((file) => new URL(`../supabase/migrations/${file}`, import.meta.url));
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
 const ID = { ada: id(1), mel: id(2), vic: id(3) };
@@ -142,4 +143,21 @@ test("notes stay private, and new accounts still get a profile", async () => {
   await assert.rejects(as("vic", "select handle_new_user()"), FORBIDDEN);
   await db.exec(`insert into auth.users (id, email) values ('${id(9)}', 'new@example.com')`);
   assert.equal((await db.query(`select * from profiles where id = '${id(9)}'`)).rows.length, 1);
+});
+
+test("a new sign-up gets their name and the plain user role", async () => {
+  const long = "x".repeat(100);
+  await db.exec(`
+    insert into auth.users (id, email, raw_user_meta_data) values
+      ('${id(4)}', 'new@example.com', '{"display_name": "  Ruth  ", "role": "super_admin"}'),
+      ('${id(5)}', 'blank@example.com', '{"display_name": "   "}'),
+      ('${id(6)}', 'long@example.com', '{"display_name": "${long}"}');
+  `);
+  const names = await db.query(
+    "select display_name from profiles where id = any($1) order by id",
+    [[id(4), id(5), id(6)]],
+  );
+  assert.deepEqual(names.rows.map((r) => r.display_name), ["Ruth", null, "x".repeat(80)]);
+  const roles = await db.query("select count(*)::int n from user_roles where user_id = any($1)", [[id(4), id(5), id(6)]]);
+  assert.equal(roles.rows[0].n, 0);
 });
