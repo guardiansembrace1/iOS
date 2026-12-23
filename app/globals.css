@@ -37,3 +37,10 @@ body {
 button {
   cursor: pointer;
 }
+
+/* Stops iOS from zooming in when a field is tapped (it does this below 16px) */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
