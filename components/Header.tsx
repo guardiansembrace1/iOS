@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Shield, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
+import ShieldLogo from "@/components/brand/ShieldLogo";
 import { useProfile, initialsFor } from "@/lib/useProfile";
 
 export default function Header() {
@@ -13,13 +14,7 @@ export default function Header() {
     <header className="safe-top shrink-0 bg-[var(--color-bg-dark)] text-white">
       <div className="flex h-14 items-center justify-between px-4">
         <Link href="/today" className="flex min-w-0 items-center gap-2">
-          <Shield
-            size={18}
-            className="shrink-0"
-            color="var(--color-gold)"
-            fill="var(--color-gold)"
-            fillOpacity={0.15}
-          />
+          <ShieldLogo className="h-6 w-auto shrink-0" />
           <span className="truncate font-[family-name:var(--font-heading)] text-sm leading-none tracking-wide">
             Guardian&apos;s Embrace
           </span>

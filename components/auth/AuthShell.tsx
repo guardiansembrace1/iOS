@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, Shield } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import ShieldLogo from "@/components/brand/ShieldLogo";
 
 interface AuthShellProps {
   title: string;
@@ -38,14 +39,7 @@ export default function AuthShell({
 
       <div className="flex-1 flex flex-col justify-center">
         <div className="mb-7">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--color-bg-dark)] flex items-center justify-center mb-5">
-            <Shield
-              size={20}
-              color="var(--color-gold)"
-              fill="var(--color-gold)"
-              fillOpacity={0.2}
-            />
-          </div>
+          <ShieldLogo className="h-16 w-auto mb-5 drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)]" />
           <h1 className="font-[family-name:var(--font-heading)] text-[27px] leading-tight text-[var(--color-ink)] mb-1.5">
             {title}
           </h1>
