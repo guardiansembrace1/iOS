@@ -17,7 +17,7 @@ Inside `ask`, `domain/` holds the rules, `application/` the use case and the por
 | Name | Where it goes | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` | Already used by the app. Safe to ship. |
-| `NEXT_PUBLIC_ASK_ENABLED` | `.env.local` | Set to `true` once the function is deployed and works. Until then Ask shows "Coming soon" and sends nothing. |
+| `NEXT_PUBLIC_ASK_ENABLED` | `.env.local` (optional) | Ask is on by default. Set it to `false` to pause Ask: it then shows "Coming soon" and sends nothing. |
 | `ANTHROPIC_API_KEY` | Supabase Edge Function secret | Ask uses Claude Haiku (`claude-haiku-5-5`, low effort, the cheapest setting) when this is set. Never put it in `.env.local` or any `NEXT_PUBLIC_` name. |
 | `OPEN_AI_API_KEY` | Supabase Edge Function secret | Used only when there is no Claude key. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `.env.ingest`, on the machine that runs ingestion | Full database access. Git ignores the file. Supabase gives its functions these values itself. |

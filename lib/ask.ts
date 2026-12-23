@@ -6,10 +6,10 @@ import { invokeFunction } from "./functions";
  */
 
 /**
- * Off until the Edge Function is deployed with an AI provider behind it. While
- * off, the screens say "Coming soon" and no question leaves the device.
+ * On unless a build sets NEXT_PUBLIC_ASK_ENABLED=false, for example to pause
+ * Ask. While off, the screens say "Coming soon" and no question leaves the device.
  */
-export const ASK_ENABLED = process.env.NEXT_PUBLIC_ASK_ENABLED === "true";
+export const ASK_ENABLED = process.env.NEXT_PUBLIC_ASK_ENABLED !== "false";
 
 /** Matches the limit the function enforces. */
 export const MAX_QUESTION_LENGTH = 500;

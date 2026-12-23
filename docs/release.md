@@ -41,8 +41,9 @@ The sign-up, confirmation, password reset and volunteer invite emails all go thr
 
 ## Building the app
 
-- Build with `NEXT_PUBLIC_ASK_ENABLED=true` so the Ask tab shows.
-- Then `npm run build`, `npx cap sync ios`, and open Xcode on a Mac. TestFlight first, then App Store review.
+- On a Mac, put `.env.local` in the project folder (the two `NEXT_PUBLIC_SUPABASE_` lines), then run `npm install` and `npm run ios`. It checks the settings, builds, copies the build into the iOS app and opens Xcode. `npm run ios:run` launches it straight on a simulator instead.
+- Run it again after every pull. The iOS app only has the code from the last time it ran.
+- TestFlight first, then App Store review.
 
 ## Before you press release
 

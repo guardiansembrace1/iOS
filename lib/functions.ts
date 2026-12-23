@@ -18,6 +18,9 @@ export async function invokeFunction<T>(
   { offline, unavailable }: InvokeMessages
 ): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(name, { body, timeout: 120_000 });
+  // The reader sees a plain message; the real cause goes to the console
+  // (Safari > Develop > Simulator on a Mac) so a failure can be traced.
+  if (error) console.error(`[${name}]`, error, (error as { context?: unknown }).context);
   if (error instanceof FunctionsFetchError) throw new Error(offline);
   if (error instanceof FunctionsHttpError) {
     const response = error.context as Response;
