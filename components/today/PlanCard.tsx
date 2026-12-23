@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { readingsFor } from "@/lib/plans";
+import { continueReadingHref, lastPlace } from "@/lib/reading-place";
 import { usePlan } from "@/lib/usePlan";
 
 const FOCUS_RING =
@@ -13,6 +15,8 @@ const card =
 /** Today's reading, or an invitation to start a plan. */
 export default function PlanCard() {
   const { progress, finishDay } = usePlan();
+  const place = lastPlace.useValue();
+  const router = useRouter();
 
   if (!progress || progress.finished) {
     return (
@@ -34,6 +38,11 @@ export default function PlanCard() {
 
   const { plan, daysDone } = progress;
   const day = daysDone + 1;
+  // Mark the day done, then carry on in the Bible where the reader left off.
+  const finish = () => {
+    finishDay();
+    router.push(continueReadingHref(place));
+  };
   return (
     <section className={card}>
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -78,7 +87,7 @@ export default function PlanCard() {
         ))}
       </ul>
 
-      <button type="button" onClick={finishDay} className={`w-full ${primary}`}>
+      <button type="button" onClick={finish} className={`w-full ${primary}`}>
         <Check size={16} aria-hidden /> Finish day {day}
       </button>
     </section>
