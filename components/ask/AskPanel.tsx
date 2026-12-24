@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp, X } from "lucide-react";
 import FormBanner from "@/components/auth/FormBanner";
+import SignInRequired from "@/components/auth/SignInRequired";
 import AskAnswerCard from "@/components/ask/AskAnswerCard";
 import { useAskThread, type AskTurn } from "@/components/ask/useAskThread";
 import { ASK_ENABLED, DAILY_QUESTIONS, MAX_QUESTION_LENGTH, QUESTIONS_PER_PASSAGE } from "@/lib/ask";
+import { useSession } from "@/lib/useSession";
 
 interface AskPanelProps {
   /** The passage the question is about, or null for the whole Bible. */
@@ -19,7 +22,23 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold-dark)]";
 
 /** The conversation, the question box and the notes about answers. Used by the page and the sheets. */
-export default function AskPanel({
+/** Ask needs an account (it keeps the day's questions), so a signed-out reader is asked to sign in. */
+export default function AskPanel(props: AskPanelProps) {
+  const session = useSession();
+  const pathname = usePathname();
+  if (session === "loading") return null;
+  if (session === "signed-out") {
+    return (
+      <SignInRequired
+        reason="Sign in to ask questions about the Bible. It's free, and keeps your 15 questions a day."
+        returnTo={`${pathname}${window.location.search}`}
+      />
+    );
+  }
+  return <AskConversation {...props} />;
+}
+
+function AskConversation({
   passageRef = null,
   onClearPassage,
   onOpenReference,

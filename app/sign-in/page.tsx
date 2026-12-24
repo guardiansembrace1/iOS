@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { afterSignIn } from "@/lib/access";
 import AuthShell from "@/components/auth/AuthShell";
 import TextField from "@/components/auth/TextField";
 import FormBanner from "@/components/auth/FormBanner";
@@ -36,6 +37,9 @@ export default function SignInPage() {
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
+    // Read where to go now: once signed in, the app may move off this page
+    // (and its address) before this function finishes.
+    const destination = afterSignIn(new URLSearchParams(window.location.search).get("next"));
     setLoading(true);
     const problem = await signIn(email.trim(), password);
     setLoading(false);
@@ -45,14 +49,14 @@ export default function SignInPage() {
       return;
     }
 
-    router.replace("/today");
+    router.replace(destination);
     router.refresh();
   }
 
   return (
     <AuthShell
       title="Sign in"
-      subtitle="Sign in to read, follow a plan and ask questions about the Bible."
+      subtitle="Sign in to ask questions about the Bible and keep your reading plans."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">

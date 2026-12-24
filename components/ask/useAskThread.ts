@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { askQuestion, type AskAnswer, type AskRequest } from "@/lib/ask";
+import { useEffect, useRef, useState } from "react";
+import { askQuestion, questionsLeftToday, type AskAnswer, type AskRequest } from "@/lib/ask";
 
 export type AskTurn = {
   id: number;
@@ -21,6 +21,18 @@ export function useAskThread() {
   const [questionsLeft, setQuestionsLeft] = useState<number | null>(null);
   const nextId = useRef(1);
   const busy = turns.at(-1)?.status === "loading";
+
+  // Start from the real count, not a fresh 15, each time Ask opens.
+  useEffect(() => {
+    let current = true;
+    questionsLeftToday().then((left) => {
+      // An answer that arrived first has the newer count; keep it.
+      if (current && left !== null) setQuestionsLeft((now) => now ?? left);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
 
   async function ask(request: AskRequest) {
     if (busy) return;

@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Book, Heart, Home, ShieldCheck, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
+import SignInRequired from "@/components/auth/SignInRequired";
 import ReminderSync from "@/components/devotional/ReminderSync";
+import { afterSignIn, signInReason } from "@/lib/access";
 import { useSession } from "@/lib/useSession";
 
 const TABS = [
@@ -15,36 +17,34 @@ const TABS = [
   { href: "/give", label: "Give", Icon: Heart },
 ];
 
-/** Pages people can open before signing in. Everything else needs an account. */
-const OPEN_PATHS = [
-  "/sign-in",
-  "/sign-up",
-  "/forgot-password",
-  "/reset-password",
-  "/privacy",
-];
 /** Pages a signed-in person has no reason to see. */
 const SIGNED_OUT_ONLY = ["/sign-in", "/sign-up"];
 
 /**
- * The header, the page and the tab bar. Sends anyone who is not signed in to
- * the sign-in page. This is for the screens only: Ask and the database check
- * the account themselves.
+ * The header, the page and the tab bar. Anyone can use the app; the screens
+ * listed in lib/access.ts ask for an account first. This is for the screens
+ * only: Ask and the database check the account themselves.
  */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const session = useSession();
-  const open = OPEN_PATHS.includes(pathname);
   const signedIn = session === "signed-in";
+  const reason = signInReason(pathname);
 
   useEffect(() => {
-    if (session === "signed-out" && !open) router.replace("/sign-in");
-    if (signedIn && SIGNED_OUT_ONLY.includes(pathname))
-      router.replace("/today");
-  }, [session, signedIn, open, pathname, router]);
+    // After signing in, go back to the screen that asked for it. The sign-in
+    // page may already be on its way there, so only act if the address is
+    // still the sign-in page.
+    if (signedIn && SIGNED_OUT_ONLY.includes(window.location.pathname)) {
+      router.replace(afterSignIn(new URLSearchParams(window.location.search).get("next")));
+    }
+  }, [signedIn, pathname, router]);
 
-  const showPage = open || signedIn;
+  const needsAccount = reason !== null && session === "signed-out";
+  const showPage = reason === null || signedIn;
+  const returnTo =
+    typeof window === "undefined" ? pathname : `${pathname}${window.location.search}`;
 
   // Full-bleed on phones, framed like a device on wider screens.
   return (
@@ -52,9 +52,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Header />
       {signedIn && <ReminderSync />}
       <main className="flex-1 overflow-y-auto" aria-busy={!showPage}>
-        {showPage ? children : null}
+        {needsAccount ? (
+          <SignInRequired reason={reason} returnTo={returnTo} />
+        ) : showPage ? (
+          children
+        ) : null}
       </main>
-      {signedIn && (
+      {!SIGNED_OUT_ONLY.includes(pathname) && (
         <nav className="flex border-t border-[var(--color-border)] bg-[var(--color-card)] safe-bottom shrink-0">
           {TABS.map(({ href, label, Icon }) => {
             const active = pathname === href;
