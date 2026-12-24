@@ -1,4 +1,5 @@
 import { invokeFunction } from "./functions";
+import { supabase } from "./supabase";
 
 /**
  * Client side of the Ask feature. The work happens in the `ask` Edge Function
@@ -37,6 +38,17 @@ export interface AskAnswer {
 /** Matches the limits the function enforces. */
 export const DAILY_QUESTIONS = 15;
 export const QUESTIONS_PER_PASSAGE = 3;
+
+/**
+ * How many of today's questions the signed-in reader has left, read from the
+ * server so the count is right as soon as Ask opens. Null when it can't be read
+ * (signed out or offline); the server still enforces the limit either way.
+ */
+export async function questionsLeftToday(): Promise<number | null> {
+  const { data, error } = await supabase.rpc("ask_questions_used_today");
+  if (error || typeof data !== "number") return null;
+  return Math.max(DAILY_QUESTIONS - data, 0);
+}
 
 export interface AskRequest {
   question: string;

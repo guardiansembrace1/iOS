@@ -9,6 +9,7 @@ const MIGRATIONS = [
   "20261211000000_ask_pools.sql",
   "20261222020000_ask_daily_limits.sql",
   "20261222030000_ask_questions_left.sql",
+  "20261224000000_ask_questions_used.sql",
 ].map(
   (file) => new URL(`../supabase/migrations/${file}`, import.meta.url)
 );
@@ -34,6 +35,9 @@ before(async () => {
     create role authenticated;
     create role service_role bypassrls;
     grant usage on schema public to anon, authenticated, service_role;
+    create schema auth;
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   `);
   for (const migration of MIGRATIONS) await db.exec(await readFile(migration, "utf8"));
   await db.exec("grant usage on schema extensions to anon, authenticated, service_role");
@@ -144,4 +148,18 @@ test("the questions come back the next day", async () => {
     );
     assert.equal((await ask(USER(4), null)).allowed, true);
   });
+});
+
+test("the app can read how many questions it has used today, and only its own", async () => {
+  const used = async (user) => {
+    await db.exec(`set request.jwt.claim.sub = '${user}'`);
+    const { rows } = await db.query("select ask_questions_used_today() as used");
+    return rows[0].used;
+  };
+  assert.equal(await used(USER(8)), 0);
+  await ask(USER(8), null);
+  await ask(USER(8), "Psalm 1");
+  assert.equal(await used(USER(8)), 2);
+  assert.equal(await used(USER(9)), 0, "someone else's count is not visible");
+  await db.exec("reset request.jwt.claim.sub");
 });
