@@ -1,6 +1,6 @@
 # Guardian's Embrace app
 
-A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Everyone signs in first, with a free account. Volunteers and admins get extra screens.
+A free Bible and ministry app. People can read the King James Bible, follow a reading plan, save verses, learn about the ministry, give, and apply to volunteer. Anyone can read the Bible and see Mission and Give without an account. A free account is needed for Ask, reading plans and devotionals, the profile and volunteering (the list is in `lib/access.ts`). Volunteers and admins get extra screens.
 
 It's a website built with Next.js, wrapped as an iPhone app with Capacitor. Accounts and shared data live in Supabase.
 
@@ -109,7 +109,7 @@ You only do this once per project. You need the [Supabase CLI](https://supabase.
 
    After that, use Manage. It's worth having two super admins, in case one loses access.
 
-3. Under Authentication, turn off "Allow new users to sign up". The app has no sign-up page, but this is what really stops strangers making accounts.
+3. Under Authentication, keep "Allow new users to sign up" and "Confirm email" on. Anyone can make a free account from the Sign up page, and the confirmation email stops fake addresses.
 
 4. Add the secrets below under Edge Functions, Secrets. Also add `<APP_URL>/reset-password` to the allowed redirect URLs.
 
