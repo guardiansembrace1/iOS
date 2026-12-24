@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { afterSignIn } from "@/lib/access";
 import { Mail } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import TextField from "@/components/auth/TextField";
@@ -53,6 +54,9 @@ export default function SignUpPage() {
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
+    // Read where to go now: once signed in, the app may move off this page
+    // (and its address) before this function finishes.
+    const destination = afterSignIn(new URLSearchParams(window.location.search).get("next"));
     setLoading(true);
     const { data, error } = await signUp(name.trim(), email.trim(), password);
     setLoading(false);
@@ -68,7 +72,7 @@ export default function SignUpPage() {
       return;
     }
 
-    router.replace("/today");
+    router.replace(destination);
     router.refresh();
   }
 
@@ -100,7 +104,7 @@ export default function SignUpPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Free. You need an account to use the app."
+      subtitle="Free. It keeps your Ask questions and reading plans."
       footer={
         <div className="space-y-4">
           <p className="text-center text-sm text-[var(--color-ink-muted)]">
