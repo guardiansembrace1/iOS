@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { BookOpen, Bookmark, Share2 } from "lucide-react";
 import DevotionalCard from "@/components/today/DevotionalCard";
 import PlanCard from "@/components/today/PlanCard";
+import SignInForPlans from "@/components/today/SignInForPlans";
+import { useSession } from "@/lib/useSession";
 import { useSavedVerses } from "@/lib/saved-verses";
 import { shareVerse } from "@/lib/share";
 import { pickVerse, type Verse } from "@/lib/verses";
@@ -28,7 +30,9 @@ const noChanges = () => () => {};
 export default function TodayPage() {
   const pathname = usePathname();
   const inBrowser = useSyncExternalStore(noChanges, () => true, () => false);
-  return <Today key={pathname} inBrowser={inBrowser} />;
+  // inBrowser is part of the key so the verse is picked once the page is
+  // running in the browser, not left empty from the prerendered first pass.
+  return <Today key={`${pathname}:${inBrowser}`} inBrowser={inBrowser} />;
 }
 
 function Today({ inBrowser }: { inBrowser: boolean }) {
@@ -39,6 +43,7 @@ function Today({ inBrowser }: { inBrowser: boolean }) {
     ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
     : "";
   const { saved, isSaved, toggle } = useSavedVerses();
+  const session = useSession();
   const verseSaved = verse !== null && isSaved(verse.ref);
 
   return (
@@ -89,8 +94,13 @@ function Today({ inBrowser }: { inBrowser: boolean }) {
         )}
       </div>
 
-      <DevotionalCard />
-      <PlanCard />
+      {session === "signed-in" && (
+        <>
+          <DevotionalCard />
+          <PlanCard />
+        </>
+      )}
+      {session === "signed-out" && <SignInForPlans />}
     </div>
   );
 }
